@@ -1,0 +1,54 @@
+{
+  "version": "alumnx-overview-1",
+  "source": "Alumnx AI Labs Company and Program Overview",
+  "passages": [
+    {
+      "chunk_id": "accelerator",
+      "heading": "3.1 AI FDE Accelerator · Format and eligibility",
+      "page": 5,
+      "content": "The AI FDE Accelerator is a live six-week program for engineers with 1–8 years of experience. Participants should be comfortable programming but need no prior AI experience. The January cohort runs January 18 to February 26, 2027."
+    },
+    {
+      "chunk_id": "schedule",
+      "heading": "3.1 AI FDE Accelerator · Weekly schedule",
+      "page": 5,
+      "content": "Weekday live sessions run from 9 to 10 PM IST. Daily assessment and interview prep run from 7:30 to 8 PM IST. Saturday hands-on project sessions run from 11 AM to 4 PM IST. The capstone demo is on February 27, 2027."
+    },
+    {
+      "chunk_id": "curriculum-1",
+      "heading": "Curriculum, week by week · Weeks 1–3",
+      "page": 6,
+      "content": "Week 1 covers generative AI and LLM foundations, with an eCommerce chatbot project. Week 2 covers AI agents and frameworks such as LangChain and LangGraph, with a Pet Store WhatsApp Agent. Week 3 covers production agentic applications, memory, deployment and guardrails."
+    },
+    {
+      "chunk_id": "curriculum-2",
+      "heading": "Curriculum, week by week · Weeks 4–6",
+      "page": 6,
+      "content": "Week 4 focuses on retrieval-augmented generation and builds a RAG chatbot. Week 5 covers enterprise knowledge systems, including RAG evaluation, observability and hybrid retrieval. Week 6 focuses on building, connecting and securing MCP tools and includes an MCP toolbox project."
+    },
+    {
+      "chunk_id": "plans",
+      "heading": "3.1 AI FDE Accelerator · The two plans",
+      "page": 7,
+      "content": "The Standard plan costs ₹20,060 including GST. The Placement Support plan costs ₹25,000 including GST and adds placement training and mock interviews. Both plans include the full live curriculum, projects, daily assessments and interview preparation. Alumnx does not guarantee a job."
+    },
+    {
+      "chunk_id": "mentorship",
+      "heading": "3.2 Personalised AI Mentorship",
+      "page": 7,
+      "content": "Personalised AI Mentorship is an application-only program for senior professionals. It costs ₹1,25,000 per participant, admits five leaders per cohort, and includes one-on-one sessions, an AI implementation roadmap and six months of priority support."
+    },
+    {
+      "chunk_id": "capstone",
+      "heading": "3.3 How we are different · Practical projects",
+      "page": 8,
+      "content": "Participants build a weekly project and a larger computer-vision capstone across six Saturday sessions. The capstone is the AI Orchard Agent, which plans a farm survey, finds ripe fruit and produces a harvest report."
+    },
+    {
+      "chunk_id": "talent-hunt",
+      "heading": "6. FDE Talent Hunt · Eligibility and dates",
+      "page": 16,
+      "content": "The FDE Talent Hunt is an individual challenge for graduates of 2026 or earlier. Participants build an AI agent to solve a problem statement. The event starts December 29, 2026 at 11 AM IST and submissions close January 3, 2027 at 11:59 PM IST."
+    }
+  ]
+}

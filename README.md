@@ -1,6 +1,6 @@
 # Alumnx AI Assistant
 
-Alumnx Assistant is a Streamlit demo with session-based chat history and PDF or DOCX resume attachments. The chat uses scripted replies and runs without credentials. Streamlit holds attachments in server memory for the session. The demo leaves their contents unread, saves no copy to disk, and makes no model calls. Reloading the page starts a new session.
+Alumnx Assistant is a Streamlit app with session-based chat history, PDF or DOCX resume attachments, and a cited program Q&A preview. The scripted demo runs without credentials. Streamlit holds attachments in server memory for the session. The app leaves their contents unread and saves no copy to disk. Reloading the page starts a new session.
 
 ## Setup
 
@@ -34,6 +34,22 @@ With a key, the command sends one short fictional prompt per model to the organi
 1. Open the [Supabase dashboard](https://supabase.com/dashboard), sign in, and create a project. When it is ready, open **Connect** and copy the **Project URL** and **Publishable key**. Save the URL as `SUPABASE_URL` and the publishable key as `SUPABASE_KEY` in the local `.env` file. Use the publishable key for future user-scoped access. See the [Supabase API key guide](https://supabase.com/docs/guides/getting-started/api-keys).
 2. In the Supabase dashboard, go to **Database → Extensions** and enable `vector`. Check it in the SQL Editor with `select extversion from pg_extension where extname = 'vector';`. A returned version confirms that pgvector is enabled. See the [pgvector setup guide](https://supabase.com/docs/guides/database/extensions/pgvector).
 3. Save the personal Alumnx Jobs endpoint under `ALUMNX_MCP_URL` in the same local `.env`. Leave the tracked `.env.example` as placeholders.
+
+## Alumnx Q&A preview
+
+The first Q&A index uses reviewed program passages from the Alumnx AI Labs Company and Program Overview. Each result cites the section and page. The seed covers the Accelerator, curriculum, mentorship, and Talent Hunt, so coverage is limited to those reviewed passages. Keep personal or confidential material out of the seed and Q&A inputs.
+
+With the Gemini key and Supabase API settings already in `.env`, use the following setup once to index the passages. For direct migrations, add the **Session pooler** URI from Supabase Connect as `SUPABASE_DB_URL` in local `.env`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m index_knowledge_base --apply
+.\.venv\Scripts\python.exe -m verify_knowledge_base
+```
+
+For dashboard-only setup, run `index_knowledge_base` without `--apply` to create the ignored `.alumnx/load_knowledge_base.sql` file. In Supabase SQL Editor, run `supabase/001_knowledge_base.sql` first, then the generated load file. Run the verifier after activation. If a direct migration fails after the load file is written, retry with `index_knowledge_base --apply-existing` to reuse the embeddings. Update the reviewed seed and re-index when the source changes. A change in embedding dimension also requires a schema migration.
+
+Start Streamlit and toggle **Enable program Q&A** in the sidebar. Try **What does the Standard AI FDE Accelerator plan cost including GST?** The verifier checks the retrieved pricing passage separately from whether the generated answer cites it.
 
 ## Checks during development
 
