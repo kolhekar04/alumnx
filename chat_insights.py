@@ -27,7 +27,7 @@ class Usage(BaseModel):
 
 class Turn(BaseModel):
     id: UUID = Field(default_factory=uuid4)
-    category: Literal["Program Q&A", "Job search", "Resume matching", "Demo chat"]
+    category: Literal["Program Q&A", "Job search", "Resume matching", "Demo chat", "Clarification"]
     rating: Rating | None = None
     usage: list[Usage] = Field(default_factory=list)
 

@@ -68,6 +68,10 @@ Run the optional live audit with the development dependencies installed. It chec
 .\.venv\Scripts\python.exe -m verify_knowledge_base
 ```
 
+## Automatic chat routing
+
+Switch off **Search jobs by keyword** and **Enable program Q&A**, then turn on **Auto-route public messages**. Ask a public question like **Who gets interview calls in the Talent Hunt?**, then try **Find Python jobs**. The router picks a recognized role or skill for job search. If the role is unclear, it asks for one. For other public keywords use the dedicated keyword mode. Program questions may include the most recent relevant topic within the last three exchanges. A job or resume search resets that topic. Resume requests guide you to the local preview and require the fictional-profile confirmation before matching.
+
 ## Live job search
 
 Set `ALUMNX_MCP_URL` in local `.env` and enable **Search jobs by keyword** in the sidebar. Enter a short public role or skill such as **Python**. Each search reads the MCP tool schema, calls only `search_jobs_by_keyword`, and shows up to five results with original application links. This mode takes precedence over program Q&A. Chat history and attachments stay out of the keyword request.

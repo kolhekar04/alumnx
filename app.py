@@ -113,10 +113,10 @@ with st.sidebar:
             )
             st.caption("Gemini and Alumnx Jobs receive only these skills and years. The Gemini proxy logs requests and replies.")
             if st.button("Find matching jobs", disabled=not confirmed, type="primary"):
-                from resume_match import match_resume
+                from chat_router import confirmed_match
 
                 with st.spinner("Matching roles…"), measure_turn() as calls:
-                    matches = match_resume(profile)
+                    matches = confirmed_match(profile)
                 st.session_state.messages.extend([
                     {"role": "user", "content": "Find jobs for the reviewed fictional profile."},
                     {"role": "assistant", "content": matches["reply"], "jobs": matches.get("jobs", []),
@@ -141,6 +141,10 @@ with st.sidebar:
         from source_search import render_source_search
 
         render_source_search()
+    use_auto = st.toggle(
+        "Auto-route public messages", disabled=use_jobs or use_kb,
+        help="Turn off the manual modes first. Public program questions go to Gemini. Only recognized job keywords go to Alumnx Jobs.",
+    ) and not (use_jobs or use_kb)
     account_panel()
     show_insights(st.session_state.messages)
 
@@ -148,13 +152,17 @@ kb_ready = use_kb and not use_jobs and knowledge_base_ready()
 status = "Job search" if use_jobs else "Program Q&A" if kb_ready else "Demo chat"
 if use_kb and not use_jobs and not kb_ready:
     status = "Knowledge base unavailable"
+if use_auto:
+    status = "Auto chat"
 with st.container(key="chat_header"):
     st.html(
         '<div class="profile"><div class="avatar">A</div>'
         f'<div><strong>Alumnx Assistant</strong><br><small>{status}</small></div></div>'
     )
 
-if use_jobs:
+if use_auto:
+    st.info("Auto chat · Ask a public program question or type Find Python jobs. Gemini logs program questions and replies. Resume matching requires sidebar confirmation.")
+elif use_jobs:
     st.info("Live job search · Enter a role or skill. Only the keyword goes to Alumnx Jobs.")
 elif kb_ready:
     st.info("Alumnx Q&A preview · Ask public program questions only. Gemini processes these questions. Use the sidebar to match a fictional resume.")
@@ -165,7 +173,9 @@ else:
 
 if not st.session_state.messages:
     with st.chat_message("assistant"):
-        if use_jobs:
+        if use_auto:
+            st.write("Ask about the Talent Hunt, find jobs by skill, or ask how to match a fictional resume.")
+        elif use_jobs:
             st.write("Which role or skill should I look for? Try Python or Data Engineer.")
         elif kb_ready:
             st.write("Hi! Ask about the AI FDE Accelerator, its curriculum, or the Talent Hunt.")
@@ -204,10 +214,6 @@ for index, message in enumerate(st.session_state.messages):
 placeholder = "Enter a job title or skill" if use_jobs else "Type a message"
 if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not kb_ready):
     question = {"role": "user", "content": prompt, "time": datetime.now().strftime("%I:%M %p")}
-    previous_topic = next(
-        (message["content"] for message in reversed(st.session_state.messages) if message.get("kb_topic")),
-        "",
-    )
     st.session_state.messages.append(question)
     with st.container(key="bubble_user_pending"), st.chat_message("user"):
         st.write(prompt)
@@ -216,21 +222,15 @@ if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not
     jobs = []
     calls = []
     category = "Demo chat"
-    if use_jobs:
-        category = "Job search"
-        from job_search import search_jobs
+    if use_auto or use_jobs or kb_ready:
+        from chat_router import respond
 
-        with st.spinner("Searching Alumnx Jobs…"):
-            result = search_jobs(prompt)
+        mode = "auto" if use_auto else "keyword" if use_jobs else "program"
+        with st.spinner("Checking your request…"), measure_turn() as calls:
+            result = respond(prompt, mode, st.session_state.messages[:-1])
+        category = result["category"]
         reply = result["reply"]
         jobs = result.get("jobs", [])
-    elif kb_ready:
-        from qa_agent import ask_knowledge_base
-
-        category = "Program Q&A"
-        with st.spinner("Checking the Alumnx Knowledge Base…"), measure_turn() as calls:
-            result = ask_knowledge_base(prompt, previous_topic)
-        reply = result["reply"]
         sources = result.get("sources", [])
         if sources and result.get("query") == prompt.strip():
             question["kb_topic"] = True
