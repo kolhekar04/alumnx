@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from chat_insights import record_usage
 from google import genai
 from google.genai import types
 
@@ -41,6 +42,7 @@ def embed_text(client: genai.Client, text: str) -> list[float]:
         contents=text,
         config=types.EmbedContentConfig(output_dimensionality=EMBEDDING_DIMENSION),
     )
+    record_usage("Query embedding", EMBEDDING_MODEL, result)
     embeddings = result.embeddings or []
     if len(embeddings) != 1:
         raise ValueError("Gemini did not return exactly one embedding.")

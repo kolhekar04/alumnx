@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from dotenv import load_dotenv
 from google.genai import errors
 
-from gemini_client import EMBEDDING_MODEL, create_gemini_client, embed_text
+from gemini_client import EMBEDDING_DIMENSION, EMBEDDING_MODEL, create_gemini_client, embed_text
 from smoke_test_gemini import error_category
 
 
@@ -24,22 +24,35 @@ def quote(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def build_seed_sql(client, seed: dict) -> str:
+def build_seed_sql(client, seed: dict, cache: Path | None = None) -> str:
     fingerprint = sha256(
         json.dumps([EMBEDDING_MODEL, seed], sort_keys=True, ensure_ascii=False).encode("utf-8")
     ).hexdigest()[:12]
     version = f"{seed['version']}-{fingerprint}"
     rows = []
-    for index, passage in enumerate(seed["passages"]):
+    previous_call = None
+    for passage in seed["passages"]:
         heading = passage["heading"]
         content = passage["content"]
         if len(content.encode("utf-8")) > 400:
             raise ValueError("A reviewed passage exceeds the preview size limit.")
-        if index:
-            time.sleep(2.2)
-        values = embed_text(client, f"title: {heading} | text: {content}")
-        if not all(isfinite(value) for value in values):
+        text = f"title: {heading} | text: {content}"
+        digest = sha256(f"{EMBEDDING_MODEL}|{EMBEDDING_DIMENSION}|{text}".encode()).hexdigest()
+        cached = cache / f"{digest}.json" if cache else None
+        if cached and cached.is_file():
+            values = json.loads(cached.read_text(encoding="utf-8"))
+        else:
+            if previous_call is not None:
+                time.sleep(max(0, 2.2 - (time.monotonic() - previous_call)))
+            previous_call = time.monotonic()
+            values = embed_text(client, text)
+        if len(values) != EMBEDDING_DIMENSION or not all(isfinite(value) for value in values):
             raise ValueError("Invalid embedding values.")
+        if cached and not cached.exists():
+            cached.parent.mkdir(parents=True, exist_ok=True)
+            temp = cached.with_suffix(".tmp")
+            temp.write_text(json.dumps(values), encoding="utf-8")
+            temp.replace(cached)
         fields = [version, passage["chunk_id"], EMBEDDING_MODEL, heading, seed["source"]]
         fields = [quote(field) for field in fields]
         fields.extend([str(int(passage["page"])), quote(content), quote(json.dumps(values))])
@@ -100,7 +113,7 @@ def main() -> int:
                 return 1
             seed = json.loads((ROOT / "kb_seed.json").read_text(encoding="utf-8"))
             with client:
-                sql = build_seed_sql(client, seed)
+                sql = build_seed_sql(client, seed, OUTPUT.parent / "vectors")
             OUTPUT.parent.mkdir(exist_ok=True)
             temporary = OUTPUT.with_suffix(".tmp")
             temporary.write_text(sql, encoding="utf-8")

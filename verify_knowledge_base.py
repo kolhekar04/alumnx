@@ -1,4 +1,4 @@
-"""Verify live retrieval separately from answer citations using one public question."""
+"""Verify live retrieval separately from answer citations for program pricing, office and interview calls."""
 
 import re
 
@@ -11,7 +11,39 @@ from smoke_test_gemini import error_category
 
 
 QUESTION = "What does the Standard AI FDE Accelerator plan cost including GST?"
-EXPECTED_PASSAGE = "plans"
+CHECKS = [
+    (QUESTION, "Standard (", ("20,060",), 7),
+    ("what is the office address of Alumnx AI Labs ?", "Office:",
+     ("5th Floor", "CS Coworking Spaces", "Whitefields", "Kondapur", "Hyderabad", "Telangana", "500084"), 3),
+    ("Who gets an interview call in the FDE Talent Hunt?", "interview call", ("10",), 16),
+]
+
+
+def check_question(client, question, passage_id, facts, page):
+    vector = embed_text(client, f"task: search result | query: {question}")
+    passages = match_passages(vector)
+    expected = {
+        index for index, passage in enumerate(passages, 1)
+        if passage_id.casefold() in passage["content"].casefold() and passage["page"] == page
+    }
+    if not expected:
+        print(f"{passage_id}: retrieval missed the expected passage on page {page}.")
+        return False
+    print(f"{passage_id}: retrieval passed.")
+    answer = generate_answer(client, question, passages)
+    citations = set(answer.citations)
+    if not expected.intersection(citations) or not citations <= set(range(1, len(passages) + 1)):
+        print(f"{passage_id}: citation check failed.")
+        return False
+    normalized = re.sub(r"[,\s]", "", answer.answer.casefold())
+    if page == 16 and not re.search(r"\btop\s+(?:10|ten)\b", answer.answer, re.I):
+        print("Interview answer did not identify the top ten.")
+        return False
+    if page != 16 and any(re.sub(r"[,\s]", "", fact.casefold()) not in normalized for fact in facts):
+        print(f"{passage_id}: the answer omitted a required fact.")
+        return False
+    print(f"{passage_id}: answer and p. {page} citation passed.")
+    return True
 
 
 def main() -> int:
@@ -24,28 +56,8 @@ def main() -> int:
             print("Gemini credentials are missing.")
             return 1
         with client:
-            vector = embed_text(client, f"task: search result | query: {QUESTION}")
-            passages = match_passages(vector)
-            expected_ids = {
-                index for index, passage in enumerate(passages, 1)
-                if passage["chunk_id"] == EXPECTED_PASSAGE
-            }
-            if not expected_ids:
-                print("Retrieval failed: the pricing passage was not among the top four.")
-                return 1
-            print("Retrieval passed: the pricing passage was among the top four.")
-
-            answer = generate_answer(client, QUESTION, passages)
-            valid_ids = set(range(1, len(passages) + 1))
-            citations = set(answer.citations)
-            if not expected_ids.intersection(citations) or not citations <= valid_ids:
-                print("Answer failed: the pricing passage was not cited correctly.")
-                return 1
-            if not re.search(r"\b20[,]?060\b", answer.answer):
-                print("Answer failed: the response did not contain the documented Standard price.")
-                return 1
-            print("Answer passed: the documented price and supporting citation were present.")
-            return 0
+            results = [check_question(client, *case) for case in CHECKS]
+            return 0 if all(results) else 1
     except errors.APIError as error:
         print(f"Live check failed ({error_category(error)}).")
     except (KnowledgeBaseError, ValueError):

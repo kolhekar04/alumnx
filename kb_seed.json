@@ -1,54 +1,792 @@
 {
-  "version": "alumnx-overview-1",
   "source": "Alumnx AI Labs Company and Program Overview",
+  "version": "overview-full-1",
   "passages": [
     {
-      "chunk_id": "accelerator",
-      "heading": "3.1 AI FDE Accelerator · Format and eligibility",
+      "chunk_id": "p01-001",
+      "heading": "Alumnx AI Labs",
+      "page": 1,
+      "content": "COMPANY & PROGRAM OVERVIEW\nAlumnx AI Labs\nLearn AI by building it. Get hired for it.\nInside this document\n1 About Alumnx AI Labs\n2 About the founder and CEO\n3 Our programs and curriculum\n4 AI and ML career advice\n5 Projects and success stories\n6 FDE Talent Hunt\nalumnx.com · [contact in original PDF] · [contact in original PDF]"
+    },
+    {
+      "chunk_id": "p01-002",
+      "heading": "Alumnx AI Labs",
+      "page": 1,
+      "content": "5th Floor, CS Coworking Spaces, Whitefields, Kondapur, Hyderabad, Telangana 500084"
+    },
+    {
+      "chunk_id": "p02-003",
+      "heading": "1. About Alumnx AI Labs",
+      "page": 2,
+      "content": "1. About Alumnx AI Labs Alumnx AI Labs is a Hyderabad-based AI training and applied-AI company founded by the founder and CEO (IIT Guwahati alumnus, 20+ years in technology). We run practitioner-led programs for engineers and senior professionals, weekly hands-on workshops, corporate AI training and a jobs board, and we build real AI products alongside the people we teach."
+    },
+    {
+      "chunk_id": "p02-004",
+      "heading": "1. About Alumnx AI Labs · Why we exist",
+      "page": 2,
+      "content": "Why we exist After the generative AI boom, the same pattern kept showing up. Everyone agreed AI was transformative, yet very few people felt equipped to build with it, evaluate it or lead with it. The market offered two extremes: technical bootcamps built for developers, and executive seminars that left people with frameworks and buzzwords but no practical capability."
+    },
+    {
+      "chunk_id": "p02-005",
+      "heading": "1. About Alumnx AI Labs · Why we exist",
+      "page": 2,
+      "content": "Our belief To lead in the AI era you have to be a builder, not just a consumer of AI reports. True understanding comes from building, not from listening."
+    },
+    {
+      "chunk_id": "p02-006",
+      "heading": "1. About Alumnx AI Labs · What we believe",
+      "page": 2,
+      "content": "What we believe\n• Builders, not just thinkers. Every participant leaves with working AI solutions they built themselves, not slides.\n• Taught by someone who ships. Our instructor builds AI products today and teaches what he practises.\n• Structure helps working professionals. Daily live sessions, daily support and daily assessments keep learners consistent."
+    },
+    {
+      "chunk_id": "p02-007",
+      "heading": "1. About Alumnx AI Labs · What we believe",
+      "page": 2,
+      "content": "• Outcomes you can show. What you build and can explain is what helps in interviews and on the job."
+    },
+    {
+      "chunk_id": "p02-008",
+      "heading": "1. About Alumnx AI Labs · What we do",
+      "page": 2,
+      "content": "What we do"
+    },
+    {
+      "chunk_id": "p02-009",
+      "heading": "1. About Alumnx AI Labs · What we do",
+      "page": 2,
+      "content": "Area: Programs | What it is: Our flagship AI FDE Accelerator (a live 6-week program in two plans) and Personalised AI Mentorship for senior professionals. See section 3.\nArea: FDE Talent Hunt | What it is: An individual challenge to build an AI agent. The top 2 win a paid internship, the next 3 get a personal referral from the founder, and every participant gets a certificate. See section 6."
+    },
+    {
+      "chunk_id": "p02-010",
+      "heading": "1. About Alumnx AI Labs · What we do",
+      "page": 2,
+      "content": "Area: Applied AI projects | What it is: We build working AI systems in vision, agents, RAG and automation, and bring that experience into the classroom. See section 5."
+    },
+    {
+      "chunk_id": "p02-011",
+      "heading": "1. About Alumnx AI Labs · What we do",
+      "page": 2,
+      "content": "Area: Corporate AI training | What it is: Hands-on generative AI and agentic AI workshops for companies, from executive awareness to developer upskilling. Onsite in Hyderabad or online, with custom workshops built on a team’s own tools and use cases."
+    },
+    {
+      "chunk_id": "p03-012",
+      "heading": "What we do",
+      "page": 3,
+      "content": "Area: Workshops and events | What it is: Hands-on workshops in Hyderabad and online on topics such as RAG, agents, MCP, Claude automations and spec-driven development. Past events include a 4-hour AI workshop for entrepreneurs and business leaders in Hyderabad (28 Nov 2026)."
+    },
+    {
+      "chunk_id": "p03-013",
+      "heading": "What we do",
+      "page": 3,
+      "content": "Area: Jobs board | What it is: Curated AI, data science and software jobs from startups, corporates and alumni networks at alumnx.com/jobs, with a Post a Job flow for recruiters.\nArea: Content | What it is: Practical guides on generative AI, agents, RAG and AI careers at alumnx.com/blog."
+    },
+    {
+      "chunk_id": "p03-014",
+      "heading": "Contact - Office address and contact channels",
+      "page": 3,
+      "content": "Website: alumnx.com\nEmail: [contact in original PDF]\nPhone / WhatsApp: see page 3 of the PDF\nOffice: 5th Floor, CS Coworking Spaces, Whitefields, Kondapur, Hyderabad, Telangana 500084"
+    },
+    {
+      "chunk_id": "p04-015",
+      "heading": "2. About the founder and CEO",
+      "page": 4,
+      "content": "2. About the founder and CEO\nFounder and CEO, Alumnx AI Labs. Primary instructor of all our programs."
+    },
+    {
+      "chunk_id": "p04-016",
+      "heading": "Founder credentials",
+      "page": 4,
+      "content": "20+ years in technology | IIT Guwahati B.Tech | SIBM Pune MBA"
+    },
+    {
+      "chunk_id": "p04-017",
+      "heading": "2. About the founder and CEO · Background",
+      "page": 4,
+      "content": "Background the founder holds a B.Tech from IIT Guwahati and an MBA from Symbiosis Institute of Business Management, Pune, which gives him both technical depth and business sense. His 20+ year career runs from software engineering at TCS and Infosys, through enterprise consulting at Deloitte, to leading Engineering and Data Science at high-growth product companies including BuzzBoard and"
+    },
+    {
+      "chunk_id": "p04-018",
+      "heading": "2. About the founder and CEO · Background",
+      "page": 4,
+      "content": "HighRadius.\nIn 2024 he stepped away from a Director-level role to found Alumnx AI Labs. He saw a gap nobody was filling: people needed a place to actually build with AI, not just read about it. Since then he has shipped AI products including AgriGPT, run upskilling programs for corporate teams and working professionals, and designed our programs from the ground up."
+    },
+    {
+      "chunk_id": "p04-019",
+      "heading": "2. About the founder and CEO · Background",
+      "page": 4,
+      "content": "He teaches what he practises, and practises what he teaches."
+    },
+    {
+      "chunk_id": "p04-020",
+      "heading": "2. About the founder and CEO · His role in every program",
+      "page": 4,
+      "content": "His role in every program\n• Teaches the live sessions. The weekday evening sessions in the Accelerator are live with the founder.\n• Live sessions. In the FDE Talent Hunt, participants join live sessions with the founder every day.\n• Placement support. the founder personally supports deserving candidates with placement guidance, mock interviews and referrals (details in section 3)."
+    },
+    {
+      "chunk_id": "p04-021",
+      "heading": "2. About the founder and CEO · His role in every program",
+      "page": 4,
+      "content": "• Mentors senior professionals one-on-one. The Personalised AI Mentorship is built around personal sessions with him.\n• Brings real-world context. Lessons come from what teams actually run into while implementing AI: the wins, the surprises and the mistakes worth avoiding."
+    },
+    {
+      "chunk_id": "p04-022",
+      "heading": "2. About the founder and CEO · Connect",
+      "page": 4,
+      "content": "Connect LinkedIn: [contact in original PDF]"
+    },
+    {
+      "chunk_id": "p05-023",
+      "heading": "3. Our programs and curriculum",
       "page": 5,
-      "content": "The AI FDE Accelerator is a live six-week program for engineers with 1–8 years of experience. Participants should be comfortable programming but need no prior AI experience. The January cohort runs January 18 to February 26, 2027."
+      "content": "3. Our programs and curriculum We run three offerings: the AI FDE Accelerator in two plans, and the Personalised AI Mentorship for senior professionals."
     },
     {
-      "chunk_id": "schedule",
-      "heading": "3.1 AI FDE Accelerator · Weekly schedule",
+      "chunk_id": "p05-024",
+      "heading": "3. Our programs and curriculum",
       "page": 5,
-      "content": "Weekday live sessions run from 9 to 10 PM IST. Daily assessment and interview prep run from 7:30 to 8 PM IST. Saturday hands-on project sessions run from 11 AM to 4 PM IST. The capstone demo is on February 27, 2027."
+      "content": "Program: AI FDE Accelerator (Standard) | Who it is for: Engineers with 1 to 8 years of experience moving into AI and FDE roles | Fee (per participant): ₹20,060 incl. GST (₹17,000 + 18% GST)"
     },
     {
-      "chunk_id": "curriculum-1",
-      "heading": "Curriculum, week by week · Weeks 1–3",
+      "chunk_id": "p05-025",
+      "heading": "3. Our programs and curriculum",
+      "page": 5,
+      "content": "Program: AI FDE Accelerator with Placement Support | Who it is for: Everything in Standard, plus placement training, mock interviews and the founder’s placement support for deserving candidates | Fee (per participant): ₹25,000 incl. GST (₹21,186 + 18% GST)"
+    },
+    {
+      "chunk_id": "p05-026",
+      "heading": "3. Our programs and curriculum",
+      "page": 5,
+      "content": "Program: Personalised AI Mentorship | Who it is for: Senior professionals who want one-on-one guidance on AI | Fee (per participant): ₹1,25,000 (₹1,05,932 + 18% GST)"
+    },
+    {
+      "chunk_id": "p05-027",
+      "heading": "3.1 AI FDE Accelerator",
+      "page": 5,
+      "content": "3.1 AI FDE Accelerator A live 6-week program for FDEs and AI engineers, from early career to senior, with 1 to 8 years of experience. No prior AI experience is needed, but you should be comfortable programming. You learn the skills a Forward Deployed Engineer (FDE) uses with customers: LLM APIs, agents, RAG, MCP, evaluation, security and deployment."
+    },
+    {
+      "chunk_id": "p05-028",
+      "heading": "Accelerator dates and sessions",
+      "page": 5,
+      "content": "18 Jan to 26 Feb 2027 6 weeks, live | 9 to 10 PM IST live sessions with the founder, Mon to Fri | 11 AM to 4 PM IST hands-on project sessions, Saturdays"
+    },
+    {
+      "chunk_id": "p05-029",
+      "heading": "3.1 AI FDE Accelerator · How the week works",
+      "page": 5,
+      "content": "How the week works"
+    },
+    {
+      "chunk_id": "p05-030",
+      "heading": "3.1 AI FDE Accelerator · How the week works",
+      "page": 5,
+      "content": "When: Every day | What happens: Short self-paced videos on the day’s topic, so you can learn at your own time.\nWhen: Mon to Fri, 9 to 10 PM IST | What happens: Live session with the founder: the day’s core AI topic, concepts plus hands-on practicals.\nWhen: Mon to Fri, 7:30 to 8 PM IST | What happens: Daily assessment and interview prep."
+    },
+    {
+      "chunk_id": "p05-031",
+      "heading": "3.1 AI FDE Accelerator · How the week works",
+      "page": 5,
+      "content": "When: Mon to Fri, 11 AM to 1 PM and 5 to 7 PM IST | What happens: TA support for doubts and debugging.\nWhen: Saturday, 11 AM to 4 PM IST | What happens: Hands-on project session. You build the AI Orchard Agent, an AI agent with computer vision, over the six Saturdays. Demo day is Saturday 27 Feb 2027."
+    },
+    {
+      "chunk_id": "p05-032",
+      "heading": "3.1 AI FDE Accelerator · How the week works",
+      "page": 5,
+      "content": "Plan for about 4 to 5 hours per weekday, including the self-paced videos."
+    },
+    {
+      "chunk_id": "p06-033",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
       "page": 6,
-      "content": "Week 1 covers generative AI and LLM foundations, with an eCommerce chatbot project. Week 2 covers AI agents and frameworks such as LangChain and LangGraph, with a Pet Store WhatsApp Agent. Week 3 covers production agentic applications, memory, deployment and guardrails."
+      "content": "Curriculum, week by week"
     },
     {
-      "chunk_id": "curriculum-2",
-      "heading": "Curriculum, week by week · Weeks 4–6",
+      "chunk_id": "p06-034",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
       "page": 6,
-      "content": "Week 4 focuses on retrieval-augmented generation and builds a RAG chatbot. Week 5 covers enterprise knowledge systems, including RAG evaluation, observability and hybrid retrieval. Week 6 focuses on building, connecting and securing MCP tools and includes an MCP toolbox project."
+      "content": "Week: Week 1 | Theme and dates: Generative AI & LLM Foundations Jan 18 – Jan 22, 2027 | Daily topics (Mon to Fri): • What is AI FDE Role? Key expectations of an AI FDE in the industry • AI & LLM Foundations • Underlying architecture of LLMs • Build a GenAI application using LLM APIs • Build and Deploy a Chatbot powered by LLM APIs"
     },
     {
-      "chunk_id": "plans",
-      "heading": "3.1 AI FDE Accelerator · The two plans",
+      "chunk_id": "p06-035",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 1 | Weekly project and Saturday: The eCommerce Chatbot Sat: AI Orchard Agent. project kickoff, the agent architecture and simulator setup"
+    },
+    {
+      "chunk_id": "p06-036",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 2 | Theme and dates: Building AI Agents Jan 25 – Jan 29, 2027 | Daily topics (Mon to Fri): • AI Agents | AI Agents versus Agentic AI Applications • Agent Frameworks | Build Agents using LangChain, LangGraph • Agent Frameworks | Build Agents using CrewAI, Google ADK and Agno • Agent Observability • Agent Evals"
+    },
+    {
+      "chunk_id": "p06-037",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 2 | Weekly project and Saturday: The Pet Store WhatsApp Agent Sat: AI Orchard Agent. camera data collection for the computer vision (fruit-detection) model"
+    },
+    {
+      "chunk_id": "p06-038",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 3 | Theme and dates: Agentic Applications in Production Feb 1 – Feb 5, 2027 | Daily topics (Mon to Fri): • Agent Memory | Deploy your AI Agent • Building AI applications using Multiple Agents • AI Coding Agents | Harness Engineering and Loop Engineering • Spec Driven Development (SDD) • AI Security and Guardrails | Build reliable Agentic AI Applications"
+    },
+    {
+      "chunk_id": "p06-039",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 3 | Weekly project and Saturday: The Agentic App Sat: AI Orchard Agent. the mission-planner agent runs a survey in the simulator, with a human approval step"
+    },
+    {
+      "chunk_id": "p06-040",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 4 | Theme and dates: Retrieval-Augmented Generation (RAG) Feb 8 – Feb 12, 2027 | Daily topics (Mon to Fri): • Retrieval Augmented Generation (RAG) • Vector Embeddings in RAG | Vector Databases • Multi Modal RAG | Multi Modal embedding Models • RAG chunking strategies • RAG with persistent memory | Deploy a RAG application"
+    },
+    {
+      "chunk_id": "p06-041",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 4 | Weekly project and Saturday: The RAG Chatbot Sat: AI Orchard Agent. the harvest knowledge base, and the computer vision (fruit-detection) model"
+    },
+    {
+      "chunk_id": "p06-042",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 5 | Theme and dates: Enterprise Knowledge Systems Feb 15 – Feb 19, 2027 | Daily topics (Mon to Fri): • RAG Evals • RAG Observability • Advanced RAG | Graph RAG | Agentic RAG • Hybrid RAG | Build and Deploy a RAG pipeline • Security in RAG applications"
+    },
+    {
+      "chunk_id": "p06-043",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 5 | Weekly project and Saturday: The Knowledge Base Sat: AI Orchard Agent. evaluate the harvest knowledge base, full agent run in the simulator"
+    },
+    {
+      "chunk_id": "p06-044",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 6 | Theme and dates: Tool Integration with MCP Feb 22 – Feb 26, 2027 | Daily topics (Mon to Fri): • Model Context Protocol (MCP) | Basics of MCP • Build a local MCP Server and connect to Claude • Build and deploy a remote MCP Server • Connecting AI Agents with MCP Servers • Secure your MCP Server"
+    },
+    {
+      "chunk_id": "p06-045",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "Week: Week 6 | Weekly project and Saturday: The MCP Toolbox Sat: Demo day: your AI Orchard Agent plans a survey of a farm, finds the ripe fruit and produces the harvest report"
+    },
+    {
+      "chunk_id": "p06-046",
+      "heading": "AI FDE Accelerator · Curriculum, week by week",
+      "page": 6,
+      "content": "The weekly projects are built during the week, and the Saturday sessions build one larger capstone, the AI Orchard Agent. By demo day your agent plans a survey of a farm, finds the ripe fruit and produces a harvest report."
+    },
+    {
+      "chunk_id": "p07-047",
+      "heading": "AI FDE Accelerator · What you will be able to do",
       "page": 7,
-      "content": "The Standard plan costs ₹20,060 including GST. The Placement Support plan costs ₹25,000 including GST and adds placement training and mock interviews. Both plans include the full live curriculum, projects, daily assessments and interview preparation. Alumnx does not guarantee a job."
+      "content": "What you will be able to do\n• Build and deploy GenAI applications and chatbots on the Gemini, Claude and OpenAI APIs.\n• Design AI agents with LangChain, LangGraph, CrewAI, Google ADK and Agno, and add observability (LangSmith) and evals (Ragas).\n• Ship multi-agent applications with memory, guardrails and security, using Spec Driven Development with AI coding agents."
     },
     {
-      "chunk_id": "mentorship",
-      "heading": "3.2 Personalised AI Mentorship",
+      "chunk_id": "p07-048",
+      "heading": "AI FDE Accelerator · What you will be able to do",
       "page": 7,
-      "content": "Personalised AI Mentorship is an application-only program for senior professionals. It costs ₹1,25,000 per participant, admits five leaders per cohort, and includes one-on-one sessions, an AI implementation roadmap and six months of priority support."
+      "content": "• Build RAG systems with vector databases, chunking strategies, hybrid and graph/agentic RAG, and evaluate and secure them.\n• Build local and remote MCP servers, connect agents to them and secure them.\n• Explain your design decisions clearly, which is the skill interviews and customers test."
     },
     {
-      "chunk_id": "capstone",
-      "heading": "3.3 How we are different · Practical projects",
+      "chunk_id": "p07-049",
+      "heading": "AI FDE Accelerator · The two plans",
+      "page": 7,
+      "content": "The two plans"
+    },
+    {
+      "chunk_id": "p07-050",
+      "heading": "AI FDE Accelerator · The two plans",
+      "page": 7,
+      "content": "Full 6-week live curriculum and daily live sessions | Standard (₹20,060 incl. GST): Yes | With Placement Support (₹25,000 incl. GST): Yes\nDaily self-paced videos and TA support | Standard (₹20,060 incl. GST): Yes | With Placement Support (₹25,000 incl. GST): Yes"
+    },
+    {
+      "chunk_id": "p07-051",
+      "heading": "AI FDE Accelerator · The two plans",
+      "page": 7,
+      "content": "Saturday sessions and the AI agent project, with certificate | Standard (₹20,060 incl. GST): Yes | With Placement Support (₹25,000 incl. GST): Yes\nDaily assessment and interview prep | Standard (₹20,060 incl. GST): Yes | With Placement Support (₹25,000 incl. GST): Yes"
+    },
+    {
+      "chunk_id": "p07-052",
+      "heading": "AI FDE Accelerator · The two plans",
+      "page": 7,
+      "content": "Placement training and mock interviews | Standard (₹20,060 incl. GST): No | With Placement Support (₹25,000 incl. GST): Yes\nPlacement support from the founder for deserving candidates | Standard (₹20,060 incl. GST): No | With Placement Support (₹25,000 incl. GST): Yes"
+    },
+    {
+      "chunk_id": "p07-053",
+      "heading": "AI FDE Accelerator · The two plans",
+      "page": 7,
+      "content": "Personal referral from the founder for the top 10 graduates | Standard (₹20,060 incl. GST): Yes | With Placement Support (₹25,000 incl. GST): Yes"
+    },
+    {
+      "chunk_id": "p07-054",
+      "heading": "AI FDE Accelerator · The two plans",
+      "page": 7,
+      "content": "An honest note on jobs We do not guarantee a job. What we do guarantee is the work: you leave with real projects you built and can explain, and the support above to get them in front of the right people."
+    },
+    {
+      "chunk_id": "p07-055",
+      "heading": "3.2 Personalised AI Mentorship for Senior Professionals",
+      "page": 7,
+      "content": "3.2 Personalised AI Mentorship for Senior Professionals An application-only program for senior professionals who want one-on-one guidance from the founder on using AI in their role and organisation. It is limited to 5 leaders per cohort."
+    },
+    {
+      "chunk_id": "p07-056",
+      "heading": "Personalised AI Mentorship fees and cohort",
+      "page": 7,
+      "content": "₹1,25,000 per participant (₹1,05,932 + 18% GST) | 5 leaders per cohort, by application | 6 months priority support"
+    },
+    {
+      "chunk_id": "p07-057",
+      "heading": "3.2 Personalised AI Mentorship for Senior Professionals · What is included",
+      "page": 7,
+      "content": "What is included\n• Personalised one-on-one mentorship sessions with the founder.\n• A bespoke AI implementation roadmap for your organisation."
+    },
+    {
+      "chunk_id": "p08-058",
+      "heading": "Personalised AI Mentorship",
       "page": 8,
-      "content": "Participants build a weekly project and a larger computer-vision capstone across six Saturday sessions. The capstone is the AI Orchard Agent, which plans a farm survey, finds ripe fruit and produces a harvest report."
+      "content": "• Warm referrals and introductions to CXOs, founders and investors.\n• Priority support over WhatsApp and email for 6 months.\n• Career and personal brand guidance for AI thought leadership."
     },
     {
-      "chunk_id": "talent-hunt",
-      "heading": "6. FDE Talent Hunt · Eligibility and dates",
+      "chunk_id": "p08-059",
+      "heading": "Who it is for",
+      "page": 8,
+      "content": "Who it is for CXOs, VPs, heads of departments, business unit leaders and senior managers across any function or industry, who need to move from AI-curious to AI-confident. No prior AI or technical experience is needed.\nEverything is explained in business language."
+    },
+    {
+      "chunk_id": "p08-060",
+      "heading": "3.3 How we are different",
+      "page": 8,
+      "content": "3.3 How we are different Plenty of courses teach AI concepts. We are built around two things that usually get left out."
+    },
+    {
+      "chunk_id": "p08-061",
+      "heading": "3.3 How we are different · 1. Practical projects and hands-on experience",
+      "page": 8,
+      "content": "1. Practical projects and hands-on experience\n• A project every week. Participants build and deploy a working project each week: an eCommerce chatbot, a pet store WhatsApp agent, a multi-agent application, a RAG chatbot, a knowledge base and an MCP toolbox."
+    },
+    {
+      "chunk_id": "p08-062",
+      "heading": "3.3 How we are different · 1. Practical projects and hands-on experience",
+      "page": 8,
+      "content": "• A capstone every Saturday. On top of the weekly projects, one larger AI agent with computer vision is built across the six Saturday sessions and demoed on the last day.\n• Practicals every weekday. Each day’s topic comes with hands-on practice, so the learning is in your hands, not just on slides."
+    },
+    {
+      "chunk_id": "p08-063",
+      "heading": "3.3 How we are different · 1. Practical projects and hands-on experience",
+      "page": 8,
+      "content": "• Real tools and real deployment. You work with the same frameworks and cloud services used in industry, and you deploy what you build so others can use it.\n• Projects we build ourselves. Our own team builds real AI systems (section 5), and that experience shapes what is taught."
+    },
+    {
+      "chunk_id": "p08-064",
+      "heading": "3.3 How we are different · 2. Placement support by the founder for deserving candidates",
+      "page": 8,
+      "content": "2. Placement support by the founder for deserving candidates\n• Placement training and mock interviews in the plan with Placement Support.\n• Daily interview prep (7:30 to 8 PM IST) built into every plan.\n• Personal referrals. The top 10 graduates of each cohort receive a personal referral from the founder for jobs in startups and corporates."
+    },
+    {
+      "chunk_id": "p08-065",
+      "heading": "3.3 How we are different · 2. Placement support by the founder for deserving candidates",
+      "page": 8,
+      "content": "• A jobs board. Alumni and learners can see curated AI and software jobs from startups, corporates and alumni networks at alumnx.com/jobs.\n• Placement for those who earn it. Support goes to deserving candidates: people who put in the work, complete the projects and can explain what they built."
+    },
+    {
+      "chunk_id": "p09-066",
+      "heading": "4. AI and ML career advice",
+      "page": 9,
+      "content": "4. AI and ML career advice Practical advice for people planning a career in AI, drawn from what we see in the market, in hiring and in our classrooms. It is general guidance, not a promise of any outcome."
+    },
+    {
+      "chunk_id": "p09-067",
+      "heading": "4.1 Know the roles",
+      "page": 9,
+      "content": "4.1 Know the roles The titles overlap, and companies use them loosely. These are the four roles people most often confuse:"
+    },
+    {
+      "chunk_id": "p09-068",
+      "heading": "4.1 Know the roles",
+      "page": 9,
+      "content": "Role: AI engineer | Main focus: Builds applications on top of existing models: chatbots, agents, RAG, tool integrations. | Typical tools: LLM APIs, LangChain / LangGraph, vector databases, MCP, Python, cloud\nRole: ML engineer | Main focus: Trains, optimises and deploys machine learning models at scale. | Typical tools: PyTorch / TensorFlow, MLOps, data pipelines, model serving"
+    },
+    {
+      "chunk_id": "p09-069",
+      "heading": "4.1 Know the roles",
+      "page": 9,
+      "content": "Role: Data scientist | Main focus: Analyses data, builds statistical and predictive models, informs decisions. | Typical tools: Python, SQL, statistics, notebooks, visualisation"
+    },
+    {
+      "chunk_id": "p09-070",
+      "heading": "4.1 Know the roles",
+      "page": 9,
+      "content": "Role: Forward Deployed Engineer (FDE) | Main focus: A software engineer who builds and deploys AI inside a customer’s real workflows and systems. | Typical tools: Everything an AI engineer uses, plus customer communication and delivery"
+    },
+    {
+      "chunk_id": "p09-071",
+      "heading": "4.1 Know the roles",
+      "page": 9,
+      "content": "Which one to aim for? If you are a software engineer, the fastest path is usually AI engineer, and from there into FDE or solutions roles. ML engineer and data scientist roles lean more on mathematics and data, and are a good fit if that is where your strengths are."
+    },
+    {
+      "chunk_id": "p09-072",
+      "heading": "4.2 What is an FDE and why it is a strong path",
+      "page": 9,
+      "content": "4.2 What is an FDE and why it is a strong path An FDE works directly with a customer or business team to build, deploy and maintain AI solutions in their environment. Instead of shipping one generic product, an FDE adapts large language models, retrieval systems and agents to one organisation’s data, systems and constraints."
+    },
+    {
+      "chunk_id": "p09-073",
+      "heading": "4.2 What is an FDE and why it is a strong path",
+      "page": 9,
+      "content": "• Works with the customer to understand the problem and decide whether AI is the right tool.\n• Builds prototypes quickly with LLM APIs, RAG and agents.\n• Connects AI to existing systems, often through APIs or MCP servers.\n• Evaluates quality, adds security and guardrails, and deploys to production.\n• Takes what is learned in the field back to the core product team."
+    },
+    {
+      "chunk_id": "p09-074",
+      "heading": "4.2 What is an FDE and why it is a strong path",
+      "page": 9,
+      "content": "It rewards people who can both code and communicate, which is why it is a good fit for engineers with a few years of experience."
+    },
+    {
+      "chunk_id": "p09-075",
+      "heading": "4.3 A practical roadmap for software engineers",
+      "page": 9,
+      "content": "4.3 A practical roadmap for software engineers 1. Get comfortable with LLM APIs. Understand tokens, context windows, prompting and structured outputs. Build a small chatbot on a real API."
+    },
+    {
+      "chunk_id": "p10-076",
+      "heading": "Practical roadmap for software engineers",
+      "page": 10,
+      "content": "2. Learn RAG. Embeddings, vector databases, chunking and retrieval. Build something that answers questions from your own documents.\n3. Learn agents and tool calling. Agents versus workflows, frameworks, memory, and when not to use an agent.\n4. Learn evaluation, observability and security. This is what separates a demo from a product: evals, tracing, guardrails and prompt-injection defence."
+    },
+    {
+      "chunk_id": "p10-077",
+      "heading": "Practical roadmap for software engineers",
+      "page": 10,
+      "content": "5. Learn MCP and integrations. Connect agents to real tools and data sources.\n6. Deploy everything. A deployed link beats a notebook. Learn basic cloud deployment.\n7. Build a portfolio and write about it. Two or three solid projects, each with a README that explains the problem, the design and the trade-offs."
+    },
+    {
+      "chunk_id": "p10-078",
+      "heading": "4.4 Projects that get you noticed",
+      "page": 10,
+      "content": "4.4 Projects that get you noticed Hiring managers look for what you built, why you built it that way and what you would change. Good projects:\n• Solve a real problem. A tool for a real clinic, researcher or small business beats a generic chatbot clone.\n• Show the whole system. Ingestion, retrieval, evaluation, deployment and monitoring, not only a prompt."
+    },
+    {
+      "chunk_id": "p10-079",
+      "heading": "4.4 Projects that get you noticed",
+      "page": 10,
+      "content": "• Include evidence. A short evaluation (even 30 test questions) shows engineering maturity.\n• Are deployed. A live link, a short demo video and a clear README.\n• Show variety. For example one agent project, one RAG project and one project that uses vision or data."
+    },
+    {
+      "chunk_id": "p10-080",
+      "heading": "4.5 Learning while working full time",
+      "page": 10,
+      "content": "4.5 Learning while working full time\n• Fix a schedule and protect it. Even 60 to 90 focused minutes a day compounds. Consistency beats occasional long weekends.\n• Learn by shipping. Pick one project and learn only what it needs.\n• Use live sessions and deadlines. Structure helps, which is why our programs run daily at fixed times with daily assessments."
+    },
+    {
+      "chunk_id": "p10-081",
+      "heading": "4.5 Learning while working full time",
+      "page": 10,
+      "content": "• Apply it at work. Automating one boring task at your current job is a project and a story you can tell in interviews.\n• Learn in public. Share what you built and learned on LinkedIn or GitHub."
+    },
+    {
+      "chunk_id": "p10-082",
+      "heading": "4.6 Interview preparation",
+      "page": 10,
+      "content": "4.6 Interview preparation\n• Be ready to explain every project. Why this model, why this chunk size, how did you evaluate it, what failed.\n• Know the fundamentals. How LLMs work at a high level, embeddings, RAG versus fine-tuning, and agent failure modes."
+    },
+    {
+      "chunk_id": "p11-083",
+      "heading": "Interview preparation",
+      "page": 11,
+      "content": "• Practise system design for AI. Latency, cost, evaluation, guardrails and monitoring.\n• Do mock interviews. Explaining out loud is a different skill from building.\n• Communicate with non-engineers. For FDE roles this matters as much as the code."
+    },
+    {
+      "chunk_id": "p11-084",
+      "heading": "4.7 Common mistakes",
+      "page": 11,
+      "content": "4.7 Common mistakes\n• Tutorial hopping. Watching many courses without building anything of your own.\n• Skipping evaluation. A demo that works on three examples is not a system.\n• Chasing every new framework. Learn the underlying ideas; frameworks change."
+    },
+    {
+      "chunk_id": "p11-085",
+      "heading": "4.7 Common mistakes",
+      "page": 11,
+      "content": "• Treating RAG and fine-tuning as the same. RAG adds knowledge at query time. Fine-tuning changes model behaviour. Most business problems start with RAG.\n• Ignoring security. Prompt injection and data leakage are real risks in production.\n• Waiting until you feel ready. Apply while you build. Projects and interviews teach faster than preparation alone."
+    },
+    {
+      "chunk_id": "p11-086",
+      "heading": "4.8 Advice by career stage",
+      "page": 11,
+      "content": "Stage: Students and freshers | Focus: Strong programming and fundamentals, one or two deployed projects, and a visible GitHub. Internships and open-source count.\nStage: Early-career engineers (1 to 3 years) | Focus: Move quickly from tutorials to deployed projects. Pair what you do at work with AI, and target AI engineer or associate FDE roles."
+    },
+    {
+      "chunk_id": "p11-087",
+      "heading": "4.8 Advice by career stage",
+      "page": 11,
+      "content": "Stage: Mid and senior engineers (4 to 8+ years) | Focus: You already have the engineering depth. Add LLM, agent, RAG and MCP skills, and position yourself for FDE, solutions and AI lead roles."
+    },
+    {
+      "chunk_id": "p11-088",
+      "heading": "4.8 Advice by career stage",
+      "page": 11,
+      "content": "Stage: Senior leaders and managers | Focus: Learn enough to evaluate proposals, challenge vendors and build a small working solution yourself. Business-language learning and one hands-on project are more useful than a long theory course."
+    },
+    {
+      "chunk_id": "p11-089",
+      "heading": "4.8 Advice by career stage",
+      "page": 11,
+      "content": "Not sure where you fit?\nMessage us on WhatsApp at [contact in original PDF] or write to [contact in original PDF] and we will point you to the right starting point."
+    },
+    {
+      "chunk_id": "p12-090",
+      "heading": "5. Projects and success stories",
+      "page": 12,
+      "content": "5. Projects and success stories We learn by building, and we build real systems. These are the projects our team is working on right now.\nThey span agents, retrieval, quantitative finance, computer vision and hardware, which is the same range our learners are prepared for."
+    },
+    {
+      "chunk_id": "p12-091",
+      "heading": "5. Projects and success stories",
+      "page": 12,
+      "content": "#: 1 | Project: WhatsApp agent for a pet vet clinic | Domain: Conversational agents, image understanding\n#: 2 | Project: Research Q&A over hundreds of PDFs | Domain: Retrieval-augmented generation (RAG)\n#: 3 | Project: Algorithmic trading: rule-based stock screening and backtesting | Domain: Quantitative finance"
+    },
+    {
+      "chunk_id": "p12-092",
+      "heading": "5. Projects and success stories",
+      "page": 12,
+      "content": "#: 4 | Project: Capacitor label checking and counting on a conveyor belt | Domain: Computer vision, hardware and software\n#: 5 | Project: Autonomous solar-powered drone for farm yield detection | Domain: Computer vision, autonomy, robotics"
+    },
+    {
+      "chunk_id": "p12-093",
+      "heading": "5.1 WhatsApp agent for a pet vet clinic",
+      "page": 12,
+      "content": "5.1 WhatsApp agent for a pet vet clinic An AI assistant on WhatsApp that helps pet owners and connects them to a real person when needed."
+    },
+    {
+      "chunk_id": "p12-094",
+      "heading": "5.1 WhatsApp agent for a pet vet clinic",
+      "page": 12,
+      "content": "Pet owners message the clinic on WhatsApp with questions about a sick pet. The agent answers common queries, accepts photos of the pet or the problem (a rash, a wound, a swollen paw) and can book an appointment so the owner can talk to a real human agent when the situation needs one."
+    },
+    {
+      "chunk_id": "p12-095",
+      "heading": "5.1 WhatsApp agent for a pet vet clinic",
+      "page": 12,
+      "content": "Key ingredients\nTechnology: LLM agent with tool calling, WhatsApp messaging, image understanding (vision- capable model), appointment scheduling and a human hand-off."
+    },
+    {
+      "chunk_id": "p12-096",
+      "heading": "5.1 WhatsApp agent for a pet vet clinic",
+      "page": 12,
+      "content": "What it demonstrates: Production-style agent design: understanding a customer’s need, using images as input, taking an action (booking) and knowing when to hand over to a person. This is the same pattern as the Pet Store WhatsApp Agent that learners build in Week 2 of the Accelerator."
+    },
+    {
+      "chunk_id": "p13-097",
+      "heading": "5.2 Research Q&A over hundreds of PDFs",
+      "page": 13,
+      "content": "5.2 Research Q&A over hundreds of PDFs A RAG system that lets researchers ask questions across a large library of papers."
+    },
+    {
+      "chunk_id": "p13-098",
+      "heading": "5.2 Research Q&A over hundreds of PDFs",
+      "page": 13,
+      "content": "Researchers have hundreds of PDFs and little time to read them all. This system ingests the documents, breaks them into searchable passages and answers questions in plain language based on what the documents actually say, so a researcher can find the right paper and passage quickly."
+    },
+    {
+      "chunk_id": "p13-099",
+      "heading": "5.2 Research Q&A over hundreds of PDFs",
+      "page": 13,
+      "content": "Key ingredients\nTechnology: Document ingestion and chunking, embeddings, a vector database, retrieval and an LLM for answers, with evaluation of retrieval quality and answer faithfulness."
+    },
+    {
+      "chunk_id": "p13-100",
+      "heading": "5.2 Research Q&A over hundreds of PDFs",
+      "page": 13,
+      "content": "What it demonstrates: Retrieval at scale. Chunking choices, evaluation and grounding answers in source documents decide whether such a system is trustworthy. The same skills are taught in Weeks 4 and 5 of the Accelerator."
+    },
+    {
+      "chunk_id": "p13-101",
+      "heading": "5.3 Algorithmic trading: rule-based screening and backtesting",
+      "page": 13,
+      "content": "5.3 Algorithmic trading: rule-based screening and backtesting Find stocks that meet defined rules, then test the rules on historical data before trusting them.\nThe system screens stocks against a set of rules (for example momentum or mean-reversion conditions) and then back-tests those rules on historical market data, reporting how the strategy would have performed, including costs."
+    },
+    {
+      "chunk_id": "p13-102",
+      "heading": "5.3 Algorithmic trading: rule-based screening and backtesting",
+      "page": 13,
+      "content": "Key ingredients\nTechnology: Market data pipelines, feature engineering and technical indicators, a backtesting engine and performance metrics. Python throughout.\nWhat it demonstrates: Disciplined, data-driven experimentation: define a rule, test it honestly, and measure it. This is a research and education project and not investment advice."
+    },
+    {
+      "chunk_id": "p13-103",
+      "heading": "5.4 Capacitor label checking and counting with computer vision",
+      "page": 13,
+      "content": "5.4 Capacitor label checking and counting with computer vision A vision system on a conveyor belt for a capacitor manufacturing company.\nAs capacitors move along a conveyor belt, cameras read and verify the label on each one and count the units as they pass into the box. This replaces manual checking and counting and catches mislabelled parts early."
+    },
+    {
+      "chunk_id": "p13-104",
+      "heading": "5.4 Capacitor label checking and counting with computer vision",
+      "page": 13,
+      "content": "Key ingredients\nTechnology: Computer vision (detection and text reading on labels), counting logic, conveyor hardware integration and software that coordinates both. A hardware and software fusion project.\nWhat it demonstrates: Vision in the real, messy world of a factory floor: lighting, speed, accuracy and integration with physical equipment. It shows that AI engineering is not only software."
+    },
+    {
+      "chunk_id": "p14-105",
+      "heading": "5.5 Autonomous solar-powered drone for farm yield detection",
+      "page": 14,
+      "content": "5.5 Autonomous solar-powered drone for farm yield detection A drone that flies over a farm and estimates yield using computer vision.\nThe drone surveys a farm, detects the crop and estimates how much yield to expect. We are extending it to fly autonomously and to explore a field on its own, and we are working on a solar-powered design for longer flight time."
+    },
+    {
+      "chunk_id": "p14-106",
+      "heading": "5.5 Autonomous solar-powered drone for farm yield detection",
+      "page": 14,
+      "content": "Key ingredients\nTechnology: Computer vision for detecting and counting produce, autonomous flight and exploration, and solar power for endurance.\nWhat it demonstrates: Autonomy plus perception. A smaller version of this idea, the AI Orchard Agent, is the capstone our Accelerator learners build every Saturday: an AI agent with computer vision that plans a survey of a farm and finds the ripe fruit."
+    },
+    {
+      "chunk_id": "p14-107",
+      "heading": "5.6 Success stories",
+      "page": 14,
+      "content": "5.6 Success stories Stories from our alumni, in their own words. They are individual outcomes and not a guarantee of results."
+    },
+    {
+      "chunk_id": "p14-108",
+      "heading": "5.6 Success stories",
+      "page": 14,
+      "content": "Anonymous story 1 on page 14 mentions: daily structure, hands-on projects, AI systems, AI."
+    },
+    {
+      "chunk_id": "p14-109",
+      "heading": "5.6 Success stories",
+      "page": 14,
+      "content": "Anonymous story 2 on page 14 mentions: live sessions, daily assessments."
+    },
+    {
+      "chunk_id": "p14-110",
+      "heading": "5.6 Success stories",
+      "page": 14,
+      "content": "Anonymous story 3 on page 14 mentions: building and shipping, industry."
+    },
+    {
+      "chunk_id": "p14-111",
+      "heading": "5.6 Success stories",
+      "page": 14,
+      "content": "Anonymous story 4 on page 14 mentions: prompt engineering, production APIs, AI systems, AI, GenAI."
+    },
+    {
+      "chunk_id": "p14-112",
+      "heading": "5.6 Success stories",
+      "page": 14,
+      "content": "Anonymous story 6 on page 14 mentions: production app, FastAPI, AI."
+    },
+    {
+      "chunk_id": "p14-113",
+      "heading": "5.6 Success stories",
+      "page": 14,
+      "content": "Anonymous story 7 on page 14 mentions: real backend, frontend, industry, AI."
+    },
+    {
+      "chunk_id": "p15-114",
+      "heading": "Success stories",
+      "page": 15,
+      "content": "What the stories have in common Daily structure. Live sessions, videos and a daily assessment kept learners consistent.\nHands-on projects. They arrived at interviews with working projects they could show and explain.\nIndustry tools. They learned the tools hiring teams actually use."
+    },
+    {
+      "chunk_id": "p15-115",
+      "heading": "5.6 Success stories",
+      "page": 15,
+      "content": "Anonymous story 1 on page 15 mentions: daily structure, live sessions, videos, assessment."
+    },
+    {
+      "chunk_id": "p15-116",
+      "heading": "5.6 Success stories",
+      "page": 15,
+      "content": "Anonymous story 2 on page 15 mentions: assessment, GATE."
+    },
+    {
+      "chunk_id": "p16-117",
+      "heading": "6. FDE Talent Hunt",
       "page": 16,
-      "content": "The FDE Talent Hunt is an individual challenge for graduates of 2026 or earlier. Participants build an AI agent to solve a problem statement. The event starts December 29, 2026 at 11 AM IST and submissions close January 3, 2027 at 11:59 PM IST."
+      "content": "6. FDE Talent Hunt An individual challenge from Alumnx AI Labs for engineers who want to become Forward Deployed Engineers. You get a problem statement and build one AI agent to solve it. The best submissions win a paid internship at Alumnx AI Labs or a personal referral from the founder, and every participant gets a certificate."
+    },
+    {
+      "chunk_id": "p16-118",
+      "heading": "FDE Talent Hunt dates and deadline",
+      "page": 16,
+      "content": "Solo individual challenge | 29 Dec 2026 hunt starts, 11:00 AM IST | 3 Jan 2027 submission deadline, 23:59:59 IST"
+    },
+    {
+      "chunk_id": "p16-119",
+      "heading": "6. FDE Talent Hunt · Prizes",
+      "page": 16,
+      "content": "Prizes"
+    },
+    {
+      "chunk_id": "p16-120",
+      "heading": "6. FDE Talent Hunt · Prizes",
+      "page": 16,
+      "content": "Rank: Ranks 1 and 2 | What you get: A paid 2-month FDE internship at Alumnx AI Labs. The top 2 are announced as interns on 7 January.\nRank: Ranks 3 to 5 | What you get: A personal referral from the founder (IIT Guwahati, 20+ years in IT) for FDE and AI Engineer roles.\nRank: Top 10 | What you get: Interview calls."
+    },
+    {
+      "chunk_id": "p16-121",
+      "heading": "6. FDE Talent Hunt · Prizes",
+      "page": 16,
+      "content": "Eligibility: Open to graduates of 2026 or earlier."
+    },
+    {
+      "chunk_id": "p16-122",
+      "heading": "6. FDE Talent Hunt · How to participate",
+      "page": 16,
+      "content": "How to participate There are six steps. The first three are actions for you and the last three are what we do."
+    },
+    {
+      "chunk_id": "p16-123",
+      "heading": "6. FDE Talent Hunt · How to participate",
+      "page": 16,
+      "content": "Step: 1. Join the WhatsApp community (from 29 Dec) | What happens: Join the official group. The problem statement is in the group description. Ask your doubts, questions and clarifications in the group anytime. You also get the daily live sessions and updates."
+    },
+    {
+      "chunk_id": "p16-124",
+      "heading": "6. FDE Talent Hunt · How to participate",
+      "page": 16,
+      "content": "Step: 2. Submit your Agent Architecture (29 Dec to 2 Jan) | What happens: This is your plan, not the finished product. Give your process flow and architecture in a flowchart style, showing your agent and its tools, through the architecture form. If you are eligible, you will receive Gemini API credits from us to use in your agent."
+    },
+    {
+      "chunk_id": "p16-125",
+      "heading": "6. FDE Talent Hunt · How to participate",
+      "page": 16,
+      "content": "Step: 3. Submit deliverables (by 3 Jan) | What happens: Submit your GitHub repository URL, deployed application URL and a 2 to 3 minute explanation video through the deliverables form, before the deadline. All three are mandatory.\nStep: 4. Feedback of your submission | What happens: Feedback on your submission is sent to you by email."
+    },
+    {
+      "chunk_id": "p16-126",
+      "heading": "6. FDE Talent Hunt · How to participate",
+      "page": 16,
+      "content": "Step: 5. Interview calls | What happens: The top 10 get an interview call."
+    },
+    {
+      "chunk_id": "p17-127",
+      "heading": "FDE Talent Hunt",
+      "page": 17,
+      "content": "Step: 6. Results (7 Jan) | What happens: The top 2 participants are announced as interns on 7 January. The next 3 get a personal referral from the founder for FDE and AI Engineer roles. Every participant gets a certificate."
+    },
+    {
+      "chunk_id": "p17-128",
+      "heading": "FDE Talent Hunt · Deliverables",
+      "page": 17,
+      "content": "Deliverables Individual participation. All three deliverables are mandatory.\n• GitHub repository URL. Public, or add us as a collaborator if private.\n• Deployed application URL. A link we can open and test.\n• Explanation video (2 to 3 minutes). A walkthrough of what you built and how. It should be viewable by anyone with the link."
+    },
+    {
+      "chunk_id": "p17-129",
+      "heading": "FDE Talent Hunt · Mentoring during the hunt",
+      "page": 17,
+      "content": "Mentoring during the hunt\n• Live sessions with the founder. Every day, 8:30 to 9 PM IST. The meeting link is shared in the WhatsApp group.\n• FDE career counselling. Guidance on building your FDE career.\n• Doubt resolution. Ask anytime in the WhatsApp group."
+    },
+    {
+      "chunk_id": "p17-130",
+      "heading": "FDE Talent Hunt · Why join",
+      "page": 17,
+      "content": "Why join\n• The hunt runs from 29 Dec to 3 Jan, so you can finish it in about a week.\n• You build something real that goes straight into your portfolio.\n• You get feedback from an experienced engineer and entrepreneur.\n• It is a direct route to a paid internship at Alumnx AI Labs or a referral from the founder."
+    },
+    {
+      "chunk_id": "p17-131",
+      "heading": "FDE Talent Hunt · Why join",
+      "page": 17,
+      "content": "Join the hunt Page and details: alumnx.com/fde-talent-hunt Questions: ask in the WhatsApp group, [contact in original PDF]"
     }
   ]
 }

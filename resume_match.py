@@ -10,6 +10,7 @@ from google.genai import errors, types
 from pydantic import BaseModel
 from pypdf import PdfReader
 
+from chat_insights import record_usage
 from gemini_client import DEFAULT_GENERATION_MODEL, create_gemini_client
 from job_search import search_resume
 from smoke_test_gemini import error_category
@@ -130,6 +131,7 @@ def match_resume(profile: Profile) -> dict:
                     max_output_tokens=512,
                 ),
             )
+        record_usage("Resume extraction", DEFAULT_GENERATION_MODEL, response)
         extracted = Profile.model_validate_json(response.text or "")
         if set(extracted.skills) != set(profile.skills) or extracted.years != profile.years:
             return {"reply": "Gemini could not confirm the preview. Please retry."}

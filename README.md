@@ -37,7 +37,17 @@ With a key, the command sends one short fictional prompt per model to the organi
 
 ## Alumnx Q&A preview
 
-The first Q&A index uses reviewed program passages from the Alumnx AI Labs Company and Program Overview. Each result cites the section and page. The seed covers the Accelerator, curriculum, mentorship, and Talent Hunt, so coverage is limited to those reviewed passages. Keep personal or confidential material out of the seed and Q&A inputs.
+The reviewed index covers all 17 pages of the Alumnx overview. The importer checks the body text against the PDF glyphs and the expected row counts for all 22 ruled tables. It keeps page numbers, column labels and section headings. The local archive includes contact fields and named testimonials. The published seed uses role labels and anonymous themes in place of names and direct testimonials. Direct contact addresses, phone numbers and invitation URLs stay in the local extraction.
+
+To rebuild the reviewed edition, install the development requirements, then run the importer locally. Inspect the ignored draft before replacing the public seed. Review the layout and privacy rules before using a new edition.
+
+```powershell
+.\.venv\Scripts\python.exe -m import_overview "path-to-overview.pdf"
+.\.venv\Scripts\python.exe -m import_overview --find-local "Interview calls"
+Copy-Item .alumnx/review_seed.json kb_seed.json
+```
+
+For exact rows, direct contacts and original stories, turn on **Search PDF locally** and choose the same overview PDF. Select a page or enter a phrase. The server checks the file checksum against the local archive. This feature requires the ignored archive on the machine running Streamlit. The local search is for the document owner. It reads the full original text directly from the ignored archive without using the model. Keep the PDF, archive, and any personal search output private. Indexing caches matching embeddings locally by model, dimension, heading and content, so an interrupted run can resume with the same command.
 
 With the Gemini key and Supabase API settings already in `.env`, use the following setup once to index the passages. For direct migrations, add the **Session pooler** URI from Supabase Connect as `SUPABASE_DB_URL` in local `.env`.
 
@@ -51,6 +61,13 @@ For dashboard-only setup, run `index_knowledge_base` without `--apply` to create
 
 Start Streamlit and toggle **Enable program Q&A** in the sidebar. Try **What does the Standard AI FDE Accelerator plan cost including GST?** The verifier checks the retrieved pricing passage separately from whether the generated answer cites it.
 
+Run the optional live audit with the development dependencies installed. It checks the active database content against every reviewed passage and tests vector self-retrieval. Then it spends one query embedding per page on 17 public sample questions. The separate answer check verifies prices, the office address and the top-ten interview rule with their citations.
+
+```powershell
+.\.venv\Scripts\python.exe -m verify_overview
+.\.venv\Scripts\python.exe -m verify_knowledge_base
+```
+
 ## Live job search
 
 Set `ALUMNX_MCP_URL` in local `.env` and enable **Search jobs by keyword** in the sidebar. Enter a short public role or skill such as **Python**. Each search reads the MCP tool schema, calls only `search_jobs_by_keyword`, and shows up to five results with original application links. This mode takes precedence over program Q&A. Chat history and attachments stay out of the keyword request.
@@ -59,9 +76,25 @@ Set `ALUMNX_MCP_URL` in local `.env` and enable **Search jobs by keyword** in th
 
 Upload a fictional PDF or DOCX and click **Preview skills locally**. The local preview uses a fixed skill list and the largest explicit whole-year duration in the document. Check it before sharing, especially if the resume lists several project durations. Text-based PDFs up to 10 pages and files up to 5 MB are supported. Scans need a text-based copy.
 
-Confirm the fictional profile and select **Find matching jobs**. Gemini extracts the structured skills and years from the preview. If the extracted values differ from the preview, the search stops. Alumnx Jobs receives the confirmed skill and experience summary via the resume tool. The original document and chat history stay local. The Gemini proxy logs requests and replies.
+Confirm the fictional profile and select **Find matching jobs**. Gemini extracts the structured skills and years from the preview. If the extracted values differ from the preview, the search stops. Alumnx Jobs receives the confirmed skill and experience summary via the resume tool. The original document stays local. Only the reviewed summary is sent for matching. The Gemini proxy logs requests and replies.
 
 Up to five portal results are ranked locally. Each shared skill adds one point. Experience inside the advertised range adds one point, outside subtracts one, and missing or unrecognized ranges have no effect. Ties preserve portal order. Each result keeps its original application link.
+
+## Sign-in and saved chats
+
+Apply `supabase/002_saved_chats.sql` once in the Supabase SQL Editor. Enable email/password sign-in in Supabase Auth and configure the confirmation redirect for your app. The runtime uses the project URL, publishable key and the signed-in user's access token. Postgres restricts each account to its own copies.
+
+Open **Sign in or create account** in the sidebar. After registration, confirm your email if prompted, then sign in. Choose **Save a copy** to store the current messages, citation labels and job cards. The file, extracted resume preview and full knowledge-base passages are excluded. Use **Saved chats** to open or delete a copy. Opening replaces your current conversation. The picker shows the 50 most recent copies by UTC time.
+
+**Clear chat** clears session history. **Sign out** clears local chat and attachment state. Reloading or token expiry requires another sign-in. Saved copies remain until deleted or the account is removed.
+
+## Feedback and chat insights
+
+Choose **Happy**, **Neutral**, or **Not happy** below a reply. Change or remove the rating in the same control. Open **Chat insights** in the sidebar for the active conversation. It lists query categories by feature, personal ratings and a separate local VADER tone estimate based on the average compound score of user messages. This English-language estimate can misread sarcasm and mixed languages. It makes no network calls.
+
+The usage table shows provider-reported Gemini counts for query embedding, answer generation and resume extraction. Thinking tokens are included in output when reported. Some embedding replies omit counts. Empty cells mean unavailable. Estimates cover recorded Gemini responses only. Set the optional INR rates in `.env.example` in your own local `.env` using the organizer's rates, then restart Streamlit. With missing rates or units, the app leaves the cost unavailable. The estimate uses current rates whenever a chat is opened and excludes hosting, Supabase and portal charges.
+
+**Save a copy** stores the ratings, categories and usage alongside the messages in your existing private snapshots. Tone is recalculated locally on opening. To retain a changed rating, save a new copy.
 
 ## Checks during development
 

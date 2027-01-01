@@ -3,6 +3,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from chat_insights import RATINGS, Turn, measure_turn, show_insights
 from knowledge_base import knowledge_base_ready
 
 
@@ -13,10 +14,75 @@ st.html(f"<style>{styles}</style>")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+if "upload_id" not in st.session_state:
+    st.session_state.upload_id = 0
+
 
 def reset_preview():
     st.session_state.pop("resume_preview", None)
     st.session_state.pop("fictional_profile", None)
+
+
+def set_rating(index, key):
+    st.session_state.messages[index]["turn"]["rating"] = st.session_state.get(key)
+
+
+def account_panel():
+    import accounts
+
+    token = st.session_state.get("account_token")
+    with st.expander("Saved chats" if token else "Sign in or create account"):
+        if not token:
+            st.caption("Guest chats last for this session. Sign in to save a copy.")
+            with st.form("account", clear_on_submit=True):
+                email = st.text_input("Email")
+                password = st.text_input("Password", type="password")
+                login = st.form_submit_button("Sign in")
+                register = st.form_submit_button("Create account")
+            if login or register:
+                try:
+                    token = accounts.authenticate(email, password, register=register)
+                except accounts.AccountError as error:
+                    st.error(str(error))
+                    return
+                if token:
+                    st.session_state.account_token = token
+                    st.rerun()
+                st.info("Check your inbox for a confirmation email, then sign in.")
+            return
+
+        if st.button("Sign out"):
+            try:
+                accounts.sign_out(token)
+            except accounts.AccountError:
+                st.session_state.logout_warning = True
+            st.session_state.pop("account_token", None)
+            st.session_state.messages = []
+            st.session_state.pop("selected_chat", None)
+            st.session_state.upload_id += 1
+            reset_preview()
+            st.rerun()
+
+        st.caption("Save a copy of the visible conversation, including citations, job cards, ratings and usage. Uploaded files stay local. Clear chat only clears the current view.")
+        try:
+            if st.button("Save a copy", disabled=not st.session_state.messages):
+                accounts.save_chat(token, st.session_state.messages)
+                st.success("Chat saved.")
+            chats = accounts.list_chats(token)
+            if not chats:
+                st.caption("No saved chats yet.")
+                return
+            selected = st.selectbox(
+                "Recent chats", list(chats), format_func=chats.get, key="selected_chat"
+            )
+            if st.button("Open saved chat", help="Replace the current chat with this copy."):
+                st.session_state.messages = accounts.load_chat(token, selected)
+                st.rerun()
+            if st.button("Delete saved copy"):
+                accounts.delete_chat(token, selected)
+                st.rerun()
+        except accounts.AccountError as error:
+            st.error(str(error))
 
 
 with st.sidebar:
@@ -24,7 +90,7 @@ with st.sidebar:
     st.subheader("Resume")
     resume = st.file_uploader(
         "Upload your resume",
-        type=["pdf", "docx"],
+        type=["pdf", "docx"], key=f"resume_{st.session_state.upload_id}",
         help="Choose a PDF or DOCX file.", on_change=reset_preview,
     )
     if resume is not None:
@@ -49,11 +115,12 @@ with st.sidebar:
             if st.button("Find matching jobs", disabled=not confirmed, type="primary"):
                 from resume_match import match_resume
 
-                with st.spinner("Matching roles?"):
+                with st.spinner("Matching roles…"), measure_turn() as calls:
                     matches = match_resume(profile)
                 st.session_state.messages.extend([
                     {"role": "user", "content": "Find jobs for the reviewed fictional profile."},
-                    {"role": "assistant", "content": matches["reply"], "jobs": matches.get("jobs", [])},
+                    {"role": "assistant", "content": matches["reply"], "jobs": matches.get("jobs", []),
+                     "turn": Turn(category="Resume matching", usage=calls).model_dump(mode="json")},
                 ])
                 st.rerun()
 
@@ -68,6 +135,15 @@ with st.sidebar:
         help="Ask public questions only. The Gemini proxy logs requests and replies.",
     )
 
+    if st.session_state.pop("logout_warning", False):
+        st.warning("Signed out locally. Supabase logout could not be confirmed.")
+    if st.toggle("Search PDF locally", help="Look up the original PDF text without model requests."):
+        from source_search import render_source_search
+
+        render_source_search()
+    account_panel()
+    show_insights(st.session_state.messages)
+
 kb_ready = use_kb and not use_jobs and knowledge_base_ready()
 status = "Job search" if use_jobs else "Program Q&A" if kb_ready else "Demo chat"
 if use_kb and not use_jobs and not kb_ready:
@@ -79,7 +155,7 @@ with st.container(key="chat_header"):
     )
 
 if use_jobs:
-    st.info("Live job search ? Enter a role or skill. Only the keyword goes to Alumnx Jobs.")
+    st.info("Live job search · Enter a role or skill. Only the keyword goes to Alumnx Jobs.")
 elif kb_ready:
     st.info("Alumnx Q&A preview · Ask public program questions only. Gemini processes these questions. Use the sidebar to match a fictional resume.")
 elif use_kb:
@@ -117,6 +193,14 @@ for index, message in enumerate(st.session_state.messages):
         if message.get("time"):
             st.html(f'<div class="timestamp">{message["time"]}</div>')
 
+        if message.get("turn") and message["role"] == "assistant":
+            turn = message["turn"]
+            rating_key = f"feedback_{index}_{turn['id']}"
+            st.pills(
+                "Rate this reply", RATINGS, default=turn.get("rating"),
+                key=rating_key, on_change=set_rating, args=(index, rating_key),
+            )
+
 placeholder = "Enter a job title or skill" if use_jobs else "Type a message"
 if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not kb_ready):
     question = {"role": "user", "content": prompt, "time": datetime.now().strftime("%I:%M %p")}
@@ -130,17 +214,21 @@ if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not
     sources = []
 
     jobs = []
+    calls = []
+    category = "Demo chat"
     if use_jobs:
+        category = "Job search"
         from job_search import search_jobs
 
-        with st.spinner("Searching Alumnx Jobs?"):
+        with st.spinner("Searching Alumnx Jobs…"):
             result = search_jobs(prompt)
         reply = result["reply"]
         jobs = result.get("jobs", [])
     elif kb_ready:
         from qa_agent import ask_knowledge_base
 
-        with st.spinner("Checking the Alumnx Knowledge Base…"):
+        category = "Program Q&A"
+        with st.spinner("Checking the Alumnx Knowledge Base…"), measure_turn() as calls:
             result = ask_knowledge_base(prompt, previous_topic)
         reply = result["reply"]
         sources = result.get("sources", [])
@@ -160,5 +248,6 @@ if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not
     st.session_state.messages.append({
         "role": "assistant", "content": reply, "sources": sources, "jobs": jobs,
         "time": datetime.now().strftime("%I:%M %p"),
+        "turn": Turn(category=category, usage=calls).model_dump(mode="json"),
     })
     st.rerun()

@@ -9,6 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 from pydantic import BaseModel
 
+from chat_insights import record_usage
 from gemini_client import DEFAULT_GENERATION_MODEL, create_gemini_client, embed_text
 from knowledge_base import KnowledgeBaseError, Passage, match_passages
 from smoke_test_gemini import error_category
@@ -49,7 +50,7 @@ def build_graph(embed, retrieve, generate):
         if len(question) > 500 or SENSITIVE_PATTERN.search(question):
             return {"route": "finish", "reply": "Please ask a short public Alumnx question without personal or confidential details."}
         if JOB_REQUEST.search(question):
-            return {"route": "finish", "reply": "Job search and resume matching are still in demo mode. I can answer questions about Alumnx programs."}
+            return {"route": "finish", "reply": "Enable Search jobs by keyword in the sidebar to find roles, or upload a fictional resume and choose Preview skills locally."}
         if len(question.split()) < 2 or re.fullmatch(r"(?:hi|hello|hey|thanks)[!. ]*", question, re.I):
             return {"route": "finish", "reply": "What would you like to know about Alumnx programs, the curriculum, or the Talent Hunt?"}
 
@@ -108,6 +109,7 @@ def generate_answer(client, question: str, passages: list[Passage]) -> GroundedA
             max_output_tokens=768,
         ),
     )
+    record_usage("Answer", DEFAULT_GENERATION_MODEL, response)
     return GroundedAnswer.model_validate_json(response.text or "")
 
 
