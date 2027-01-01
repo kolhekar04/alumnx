@@ -1,3 +1,4 @@
+from unittest.mock import AsyncMock
 """Credential-free acceptance tests using fictional examples only."""
 
 import json
@@ -43,9 +44,10 @@ def test_langsmith_export_is_restricted_to_metrics(monkeypatch):
     monkeypatch.setenv("LANGSMITH_API_KEY", "fixture")
     with patch("langsmith.Client") as sdk:
         service = sdk.return_value
-        service.read_run.side_effect = lambda uid: SimpleNamespace(id=uid)
+        service.runs.retrieve = AsyncMock(side_effect=lambda uid, **kw: SimpleNamespace(id=uid))
         checks.publish_scores([(7, {"retrieved": True, "cited": True, "facts": False, "question": "private"})])
-        kwargs = service.create_run.call_args.kwargs
+        kwargs = service.multipart_ingest.call_args.kwargs["create"][0]
+        assert kwargs["trace_id"] == kwargs["id"] and kwargs["dotted_order"].endswith(kwargs["id"])
         assert kwargs["inputs"] == {"case": "overview-page-7"}
         assert kwargs["outputs"] == {"retrieved": True, "cited": True, "facts": False}
         assert "private" not in str(kwargs)
@@ -80,3 +82,24 @@ def test_hosted_gate_requires_auth_before_showing_paid_tools(monkeypatch):
         with patch("accounts.sign_out"):
             app.run()
         assert not app.chat_input and not app.exception
+
+
+def test_delayed_read_does_not_block_later_benchmarks_or_duplicate_writes(monkeypatch):
+    monkeypatch.setenv("LANGSMITH_API_KEY", "fixture")
+    with patch("langsmith.Client") as sdk, patch.object(checks.asyncio, "sleep"):
+        service = sdk.return_value
+        seen = set()
+
+        def read(uid, *, project_id, selects):
+            assert selects == ["ID"]
+            assert len(service.multipart_ingest.call_args.kwargs["create"]) == 3
+            assert service.multipart_ingest.call_count == 1
+            if uid not in seen:
+                seen.add(uid)
+                raise LookupError("Pending indexing")
+            return SimpleNamespace(id=uid)
+
+        service.runs.retrieve = AsyncMock(side_effect=read)
+        checks.publish_scores([(page, dict(retrieved=True, cited=True, facts=True)) for page in (7, 3, 16)])
+        assert service.multipart_ingest.call_count == 1
+        assert service.runs.retrieve.await_count == 6

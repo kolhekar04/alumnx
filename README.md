@@ -94,9 +94,11 @@ Open **Sign in or create account** in the sidebar. After registration, confirm y
 
 ## Private dashboard
 
-Choose **Dashboard** in the sidebar. **Current chat** works for guests. **Saved chats** requires sign-in and reads your latest 50 copies through the existing Supabase row-level access policies. Select one conversation or view all recent copies together. When copies repeat a reply, the newest saved rating wins and usage is counted once. Tone is evaluated per copy. The current conversation is separate until you save a copy.
+Choose **Dashboard** from the sidebar. **Current chat** works for guests. **Saved chats** reads only your latest 50 private copies through Supabase and lets you focus on one copy. **Sample data** uses fixed fictional data and illustrative rates and is independent of both views.
 
-The dashboard shows category counts, Happy/Neutral/Not happy feedback, and a separate local VADER estimate from user messages. The query and stage tables show recorded usage without displaying message bodies. Reported tokens cover only calls with provider counts. Missing rates or counts leave the overall cost unavailable.
+Filter by an inclusive UTC date range. Older saved replies without timestamps use the copy's save date. Shared reply IDs count once using the newest saved rating. Copies sharing the first recorded reply count as one conversation. Each recorded assistant reply corresponds to a query. The recent questions table shows up to five prompts in the selected view. Question types use the recorded feature plus local keyword rules. Human ratings take priority and local VADER estimates fill in unrated questions. Estimates are separate from the ratings you submitted.
+
+The trend shows reported tokens as a line and estimated INR as bars, grouped by date or by query for one day. Unreported counts and incomplete estimates stay blank. Expand the query and stage tables for details.
 
 ## Feedback and chat insights
 

@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import lru_cache
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 import os
 from typing import Literal
@@ -29,6 +30,7 @@ class Turn(BaseModel):
     id: UUID = Field(default_factory=uuid4)
     category: Literal["Program Q&A", "Job search", "Resume matching", "Demo chat", "Clarification"]
     rating: Rating | None = None
+    created_at: datetime | None = None
     usage: list[Usage] = Field(default_factory=list)
 
 

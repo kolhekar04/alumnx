@@ -1,6 +1,7 @@
 """Verify live retrieval separately from answer citations for program pricing, office and interview calls."""
 
 import argparse
+import asyncio
 from datetime import datetime, timezone
 import os
 import re
@@ -58,23 +59,49 @@ def check_question(client, question, passage_id, facts, page, scores):
     return True
 
 
+async def confirm_scores(client, pending):
+    # Retry only reads while the new runs are being indexed.
+    project = client.read_project(project_name=PROJECT)
+    for delay in (0, 1, 2, 4, 8):
+        if delay:
+            await asyncio.sleep(delay)
+        for uid in list(pending):
+            try:
+                run = await client.runs.retrieve(uid, project_id=str(project.id), selects=["ID"])
+            except Exception:
+                continue
+            if str(run.id) == uid:
+                print(f"LangSmith confirmed page {pending.pop(uid)}.")
+        if not pending:
+            return
+    raise ValueError("Some benchmark runs could not be verified.")
+
+
+PROJECT = "alumnx-public-evaluation"
+
+
 def publish_scores(reports):
     """Only fixed benchmark identifiers and boolean outcomes may leave the verifier."""
     from langsmith import Client
 
     client = Client(api_key=os.environ["LANGSMITH_API_KEY"], auto_batch_tracing=False)
     try:
+        pending = {}
+        batch = []
         for page, scores in reports:
-            run_id = uuid4()
+            uid = str(uuid4())
             now = datetime.now(timezone.utc)
-            client.create_run(
-                name="Overview check", project_name="alumnx-public-evaluation", run_type="chain",
-                id=run_id, inputs={"case": f"overview-page-{page}"},
-                outputs={key: bool(scores[key]) for key in ("retrieved", "cited", "facts")},
-                start_time=now, end_time=now,
-            )
-            if client.read_run(run_id).id != run_id:
-                raise ValueError("Run could not be verified.")
+            batch.append({
+                "name": "Overview check", "session_name": PROJECT, "run_type": "chain",
+                "id": uid, "trace_id": uid, "dotted_order": now.strftime("%Y%m%dT%H%M%S%fZ") + uid,
+                "inputs": {"case": f"overview-page-{page}"},
+                "outputs": {key: bool(scores[key]) for key in ("retrieved", "cited", "facts")},
+                "start_time": now, "end_time": now,
+            })
+            pending[uid] = page
+        if batch:
+            client.multipart_ingest(create=batch)
+            asyncio.run(confirm_scores(client, pending))
     finally:
         client.close()
 

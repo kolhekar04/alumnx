@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import streamlit as st
@@ -134,7 +134,7 @@ with st.sidebar:
                 st.session_state.messages.extend([
                     {"role": "user", "content": "Find jobs for the reviewed fictional profile."},
                     {"role": "assistant", "content": matches["reply"], "jobs": matches.get("jobs", []),
-                     "turn": Turn(category="Resume matching", usage=calls).model_dump(mode="json")},
+                     "turn": Turn(category="Resume matching", usage=calls, created_at=datetime.now(timezone.utc)).model_dump(mode="json")},
                 ])
                 st.rerun()
 
@@ -175,7 +175,7 @@ if use_kb and not use_jobs and not kb_ready:
     status = "Knowledge base unavailable"
 if use_auto:
     status = "Auto chat"
-with st.container(key="chat_header"):
+with st.container(key="chat_header", width="content"):
     st.html(
         '<div class="profile"><div class="avatar">A</div>'
         f'<div><strong>Alumnx Assistant</strong><br><small>{status}</small></div></div>'
@@ -208,8 +208,6 @@ for index, message in enumerate(st.session_state.messages):
         sources = message.get("sources", [])
         if sources:
             st.text(message["content"])
-            for source in sources:
-                st.caption(f"{source['heading']} · {source['source']}, p. {source['page']} · {source['version']}")
         else:
             st.write(message["content"])
 
@@ -221,16 +219,27 @@ for index, message in enumerate(st.session_state.messages):
                     st.caption(job["reason"])
                 st.link_button("Apply on Alumnx", job["url"])
 
-        if message.get("time"):
-            st.html(f'<div class="timestamp">{message["time"]}</div>')
+        turn = message.get("turn") if message["role"] == "assistant" else None
+        if sources or turn or message.get("time"):
+            with st.container(key=f"reply_actions_{index}", horizontal=True, vertical_alignment="center", gap="small"):
+                if sources:
+                    with st.popover("Sources", icon=":material/menu_book:", key=f"sources_{index}"):
+                        for source in sources:
+                            st.caption(f"{source['heading']} · {source['source']}, p. {source['page']} · {source['version']}")
+                if turn:
+                    rating_key = f"feedback_{index}_{turn['id']}"
+                    with st.popover(
+                        "Rated" if turn.get("rating") else "Rate",
+                        icon=":material/check_circle:" if turn.get("rating") else ":material/star_outline:",
+                        key=f"rate_{index}",
+                    ):
+                        st.pills(
+                            "Rate this reply", RATINGS, default=turn.get("rating"),
+                            key=rating_key, on_change=set_rating, args=(index, rating_key),
+                        )
+                if message.get("time"):
+                    st.html(f'<div class="timestamp">{message["time"]}</div>')
 
-        if message.get("turn") and message["role"] == "assistant":
-            turn = message["turn"]
-            rating_key = f"feedback_{index}_{turn['id']}"
-            st.pills(
-                "Rate this reply", RATINGS, default=turn.get("rating"),
-                key=rating_key, on_change=set_rating, args=(index, rating_key),
-            )
 
 placeholder = "Enter a job title or skill" if use_jobs else "Type a message"
 if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not kb_ready):
@@ -269,6 +278,6 @@ if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not
     st.session_state.messages.append({
         "role": "assistant", "content": reply, "sources": sources, "jobs": jobs,
         "time": datetime.now().strftime("%I:%M %p"),
-        "turn": Turn(category=category, usage=calls).model_dump(mode="json"),
+        "turn": Turn(category=category, usage=calls, created_at=datetime.now(timezone.utc)).model_dump(mode="json"),
     })
     st.rerun()
