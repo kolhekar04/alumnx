@@ -1,0 +1,28 @@
+[
+  {
+    "profile": {"skills": ["Python", "SQL"], "years": 5},
+    "jobs": [
+      {"details": "Skills: Python, SQL | Experience: Fresher", "url": "https://alumnx.com/jobs/example-junior"},
+      {"details": "Skills: Python, SQL | Experience: 4-7 years", "url": "https://alumnx.com/jobs/example-data?via=fixture"},
+      {"details": "Skills: Python | Experience: 3+ years", "url": "https://alumnx.com/jobs/example-backend"}
+    ],
+    "expected": [1, 2, 0]
+  },
+  {
+    "profile": {"skills": ["Java", "Docker"], "years": null},
+    "jobs": [
+      {"details": "Skills: SQL | Experience: 2-4 years", "url": "https://alumnx.com/jobs/example-sql"},
+      {"details": "Skills: Java, Docker | Experience: 1+ years", "url": "https://alumnx.com/jobs/example-services"},
+      {"details": "Skills: Docker, Java | Experience: Fresher", "url": "https://alumnx.com/jobs/example-platform"}
+    ],
+    "expected": [1, 2, 0]
+  },
+  {
+    "profile": {"skills": ["React", "TypeScript"], "years": 0},
+    "jobs": [
+      {"details": "Skills: React, TypeScript | Experience: 4+ years", "url": "https://alumnx.com/jobs/example-senior"},
+      {"details": "Skills: React | Experience: Fresher", "url": "https://alumnx.com/jobs/example-entry"}
+    ],
+    "expected": [1, 0]
+  }
+]

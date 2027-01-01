@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: alumnx-assistant
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m streamlit run app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true --browser.gatherUsageStats=false --client.showErrorDetails=none
+    healthCheckPath: /_stcore/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: ALUMNX_REQUIRE_SIGN_IN
+        value: "true"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: GEMINI_FDE_TALENT_HUNT_KEY
+        sync: false
+      - key: ALUMNX_MCP_URL
+        sync: false

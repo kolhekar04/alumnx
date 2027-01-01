@@ -92,6 +92,12 @@ Open **Sign in or create account** in the sidebar. After registration, confirm y
 
 **Clear chat** clears session history. **Sign out** clears local chat and attachment state. Reloading or token expiry requires another sign-in. Saved copies remain until deleted or the account is removed.
 
+## Private dashboard
+
+Choose **Dashboard** in the sidebar. **Current chat** works for guests. **Saved chats** requires sign-in and reads your latest 50 copies through the existing Supabase row-level access policies. Select one conversation or view all recent copies together. When copies repeat a reply, the newest saved rating wins and usage is counted once. Tone is evaluated per copy. The current conversation is separate until you save a copy.
+
+The dashboard shows category counts, Happy/Neutral/Not happy feedback, and a separate local VADER estimate from user messages. The query and stage tables show recorded usage without displaying message bodies. Reported tokens cover only calls with provider counts. Missing rates or counts leave the overall cost unavailable.
+
 ## Feedback and chat insights
 
 Choose **Happy**, **Neutral**, or **Not happy** below a reply. Change or remove the rating in the same control. Open **Chat insights** in the sidebar for the active conversation. It lists query categories by feature, personal ratings and a separate local VADER tone estimate based on the average compound score of user messages. This English-language estimate can misread sarcasm and mixed languages. It makes no network calls.
@@ -111,6 +117,25 @@ Run the offline suite after each change, before moving on to the next integratio
 
 These tests cover demo chat history, session isolation, both resume attachment formats, Gemini proxy settings, embedding dimensions, and smoke-check error handling. They require no credentials and make no external requests. For each live integration, check it with a small non-sensitive input as soon as it is wired up. Start with the standalone Gemini smoke command or the pgvector check above. A skipped live check stays pending until the service can be verified.
 
-## Next milestones
+## Release verification
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for routing, retrieval, job search, persistence, and analytics plans. Retrieval requires the official Alumnx Knowledge Base and a Supabase project with pgvector. Job search requires the personal `ALUMNX_MCP_URL`. The demo runs independently of these integrations.
+Run these commands from the project root after installing the development dependencies.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m verify_knowledge_base
+.\.venv\Scripts\python.exe -m verify_saved_chats
+```
+
+The offline tests replay the fictional profiles and saved job examples in `tests/fixtures/fictional_jobs.json`. Manual ranking review should check ties, missing experience, shared skills, and exact portal URLs. The knowledge-base verifier uses three public questions and checks the retrieved passages, supporting citations and required facts separately. The saved-chat check requires a local admin database URI. It inserts two temporary test identities inside a transaction, checks private access and rating/usage persistence under the authenticated role, then rolls back.
+
+For optional LangSmith reporting, set `LANGSMITH_API_KEY` in the ignored local `.env` and run `.\.venv\Scripts\python.exe -m verify_knowledge_base --langsmith` instead of the plain verifier. This runs the public questions again. Only benchmark page identifiers and three boolean outcomes are included in the run data. Keep automatic request tracing disabled in the deployed app.
+
+## Deploy to Render
+
+1. Connect your GitHub repository in [Render Blueprints](https://dashboard.render.com/blueprints). Select the branch containing `render.yaml`. The blueprint uses a free Python web service and manual deployments after creation.
+2. Supply the four prompted values privately in Render. Use the project URL, Supabase publishable key, organizer Gemini key and Alumnx Jobs endpoint. Keep `SUPABASE_DB_URL` and tracing credentials local. Configure pricing only if you have the organizer's confirmed rates.
+3. In Supabase Authentication > URL Configuration, set the Site URL to your Render HTTPS address. Set the email-confirmation destination to the app root. Add any needed development redirect URL separately. Review who can register before sharing the hosted link, as signed-in users share the organizer's quota.
+4. Check `/_stcore/health` and the app page. Sign in, ask a public program question, check the citation, rate it and save a copy. Sign out, sign in again, reopen the saved copy and confirm the rating. Verify keyword search and fictional matching, then delete the copy. The private full PDF reader requires the local archive and is unavailable on a clean host. Program retrieval uses Supabase.
+
+Hosted mode requires sign-in before showing chat and upload controls. Local mode supports the guest demo. To test the gate in PowerShell, set `$env:ALUMNX_REQUIRE_SIGN_IN = "true"` before starting Streamlit. Remove the setting after the check with `Remove-Item Env:ALUMNX_REQUIRE_SIGN_IN`.

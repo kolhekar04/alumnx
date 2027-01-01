@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -27,13 +28,17 @@ def set_rating(index, key):
     st.session_state.messages[index]["turn"]["rating"] = st.session_state.get(key)
 
 
+REQUIRE_LOGIN = os.getenv("ALUMNX_REQUIRE_SIGN_IN", "").lower() == "true" or os.getenv("RENDER") == "true"
+
+
 def account_panel():
     import accounts
 
     token = st.session_state.get("account_token")
-    with st.expander("Saved chats" if token else "Sign in or create account"):
+    with st.expander("Saved chats" if token else "Sign in or create account", expanded=REQUIRE_LOGIN and not token):
         if not token:
-            st.caption("Guest chats last for this session. Sign in to save a copy.")
+            if not REQUIRE_LOGIN:
+                st.caption("Guest chats last for this session. Sign in to save a copy.")
             with st.form("account", clear_on_submit=True):
                 email = st.text_input("Email")
                 password = st.text_input("Password", type="password")
@@ -85,8 +90,17 @@ def account_panel():
             st.error(str(error))
 
 
+if REQUIRE_LOGIN and not st.session_state.get("account_token"):
+    st.title("Alumnx Assistant")
+    st.info("Open the sidebar to sign in or create an account.")
+    with st.sidebar:
+        account_panel()
+    st.stop()
+
+
 with st.sidebar:
     st.html('<div class="brand">Alumnx<span> Assistant</span></div>')
+    view = st.radio("Workspace", ["Chat", "Dashboard"], key="workspace_view", horizontal=True, label_visibility="collapsed")
     st.subheader("Resume")
     resume = st.file_uploader(
         "Upload your resume",
@@ -95,7 +109,7 @@ with st.sidebar:
     )
     if resume is not None:
         st.success(f"Attached: {resume.name}")
-        st.caption("The attachment stays local. Use a fictional resume to try job matching.")
+        st.caption("The file stays in this Streamlit session. Use only a fictional resume for demo matching.")
         if st.button("Preview skills locally"):
             from resume_match import preview_profile
 
@@ -146,7 +160,14 @@ with st.sidebar:
         help="Turn off the manual modes first. Public program questions go to Gemini. Only recognized job keywords go to Alumnx Jobs.",
     ) and not (use_jobs or use_kb)
     account_panel()
-    show_insights(st.session_state.messages)
+    if view == "Chat":
+        show_insights(st.session_state.messages)
+
+if view == "Dashboard":
+    from dashboard import render_dashboard
+
+    render_dashboard(st.session_state.messages, st.session_state.get("account_token"))
+    st.stop()
 
 kb_ready = use_kb and not use_jobs and knowledge_base_ready()
 status = "Job search" if use_jobs else "Program Q&A" if kb_ready else "Demo chat"

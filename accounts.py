@@ -124,6 +124,18 @@ def list_chats(token: str) -> dict[str, str]:
     }
 
 
+def dashboard_chats(token: str) -> list[tuple[str, list[dict]]]:
+    """Read only the caller's latest copies through the RLS-protected endpoint."""
+    rows = request("GET", CHATS, token=token, params={
+        "select": "saved_at,messages", "order": "saved_at.desc,id.desc", "limit": 50,
+    })
+    chats = []
+    for index, row in enumerate(rows, 1):
+        timestamp = datetime.fromisoformat(row["saved_at"]).strftime("%d %b %Y, %H:%M:%S UTC")
+        chats.append((f"{index}. {timestamp}", snapshot(row["messages"])))
+    return chats
+
+
 def load_chat(token: str, chat_id: str) -> list[dict]:
     rows = request("GET", CHATS, token=token, params={
         "select": "messages", "id": f"eq.{UUID(chat_id)}",
