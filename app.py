@@ -1,3 +1,6 @@
+from datetime import datetime
+from pathlib import Path
+
 import streamlit as st
 
 from knowledge_base import knowledge_base_ready
@@ -5,33 +8,80 @@ from knowledge_base import knowledge_base_ready
 
 st.set_page_config(page_title="Alumnx Assistant", page_icon="🎓")
 
+styles = Path(__file__).with_name("chat.css").read_text(encoding="utf-8-sig")
+st.html(f"<style>{styles}</style>")
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+def reset_preview():
+    st.session_state.pop("resume_preview", None)
+    st.session_state.pop("fictional_profile", None)
+
+
 with st.sidebar:
-    st.header("Resume")
+    st.html('<div class="brand">Alumnx<span> Assistant</span></div>')
+    st.subheader("Resume")
     resume = st.file_uploader(
         "Upload your resume",
         type=["pdf", "docx"],
-        help="Choose a PDF or DOCX file.",
+        help="Choose a PDF or DOCX file.", on_change=reset_preview,
     )
     if resume is not None:
         st.success(f"Attached: {resume.name}")
-        st.caption("The attachment is held in this session. Q&A does not read it.")
+        st.caption("The attachment stays local. Use a fictional resume to try job matching.")
+        if st.button("Preview skills locally"):
+            from resume_match import preview_profile
+
+            st.session_state.pop("resume_preview", None)
+            try:
+                st.session_state.resume_preview = preview_profile(resume.name, resume.getvalue())
+            except ValueError as error:
+                st.warning(str(error))
+
+        profile = st.session_state.get("resume_preview")
+        if profile:
+            st.text(profile.summary())
+            confirmed = st.checkbox(
+                "This profile is fictional and safe to share", key="fictional_profile"
+            )
+            st.caption("Gemini and Alumnx Jobs receive only these skills and years. The Gemini proxy logs requests and replies.")
+            if st.button("Find matching jobs", disabled=not confirmed, type="primary"):
+                from resume_match import match_resume
+
+                with st.spinner("Matching roles?"):
+                    matches = match_resume(profile)
+                st.session_state.messages.extend([
+                    {"role": "user", "content": "Find jobs for the reviewed fictional profile."},
+                    {"role": "assistant", "content": matches["reply"], "jobs": matches.get("jobs", [])},
+                ])
+                st.rerun()
 
     if st.button("Clear chat", disabled=not st.session_state.messages):
         st.session_state.messages = []
 
-    st.header("Alumnx Q&A")
+    st.subheader("Alumnx Jobs")
+    use_jobs = st.toggle("Search jobs by keyword", help="Send a public role or skill to Alumnx Jobs.")
+    st.subheader("Alumnx Q&A")
     use_kb = st.checkbox(
-        "Enable program Q&A",
+        "Enable program Q&A", disabled=use_jobs,
         help="Ask public questions only. The Gemini proxy logs requests and replies.",
     )
 
-st.title("Alumnx Assistant")
-kb_ready = use_kb and knowledge_base_ready()
-if kb_ready:
-    st.info("Alumnx Q&A preview · Ask public program questions only. Gemini processes these questions. Resume matching and job search are still demos.")
+kb_ready = use_kb and not use_jobs and knowledge_base_ready()
+status = "Job search" if use_jobs else "Program Q&A" if kb_ready else "Demo chat"
+if use_kb and not use_jobs and not kb_ready:
+    status = "Knowledge base unavailable"
+with st.container(key="chat_header"):
+    st.html(
+        '<div class="profile"><div class="avatar">A</div>'
+        f'<div><strong>Alumnx Assistant</strong><br><small>{status}</small></div></div>'
+    )
+
+if use_jobs:
+    st.info("Live job search ? Enter a role or skill. Only the keyword goes to Alumnx Jobs.")
+elif kb_ready:
+    st.info("Alumnx Q&A preview · Ask public program questions only. Gemini processes these questions. Use the sidebar to match a fictional resume.")
 elif use_kb:
     st.warning("The knowledge base is unavailable. Check that the Supabase migration and index are active.")
 else:
@@ -39,13 +89,15 @@ else:
 
 if not st.session_state.messages:
     with st.chat_message("assistant"):
-        if kb_ready:
+        if use_jobs:
+            st.write("Which role or skill should I look for? Try Python or Data Engineer.")
+        elif kb_ready:
             st.write("Hi! Ask about the AI FDE Accelerator, its curriculum, or the Talent Hunt.")
         else:
             st.write("Hi! Ask a career question to try the chat, or attach a resume in the sidebar.")
 
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
+for index, message in enumerate(st.session_state.messages):
+    with st.container(key=f"bubble_{message['role']}_{index}"), st.chat_message(message["role"]):
         sources = message.get("sources", [])
         if sources:
             st.text(message["content"])
@@ -54,16 +106,38 @@ for message in st.session_state.messages:
         else:
             st.write(message["content"])
 
-if prompt := st.chat_input("Type a message", disabled=use_kb and not kb_ready):
-    question = {"role": "user", "content": prompt}
+        for job in message.get("jobs", []):
+            with st.container(border=True):
+                st.text(job["title"])
+                st.caption(job["details"])
+                if job.get("reason"):
+                    st.caption(job["reason"])
+                st.link_button("Apply on Alumnx", job["url"])
+
+        if message.get("time"):
+            st.html(f'<div class="timestamp">{message["time"]}</div>')
+
+placeholder = "Enter a job title or skill" if use_jobs else "Type a message"
+if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not kb_ready):
+    question = {"role": "user", "content": prompt, "time": datetime.now().strftime("%I:%M %p")}
     previous_topic = next(
         (message["content"] for message in reversed(st.session_state.messages) if message.get("kb_topic")),
         "",
     )
     st.session_state.messages.append(question)
+    with st.container(key="bubble_user_pending"), st.chat_message("user"):
+        st.write(prompt)
     sources = []
 
-    if kb_ready:
+    jobs = []
+    if use_jobs:
+        from job_search import search_jobs
+
+        with st.spinner("Searching Alumnx Jobs?"):
+            result = search_jobs(prompt)
+        reply = result["reply"]
+        jobs = result.get("jobs", [])
+    elif kb_ready:
         from qa_agent import ask_knowledge_base
 
         with st.spinner("Checking the Alumnx Knowledge Base…"):
@@ -74,8 +148,8 @@ if prompt := st.chat_input("Type a message", disabled=use_kb and not kb_ready):
             question["kb_topic"] = True
     elif resume is not None:
         reply = (
-            "Demo reply: Your resume is attached. Resume feedback will be available "
-            "once the agent is connected."
+            "Demo reply: Your resume is attached. Click Preview skills locally in the sidebar "
+            "to review a fictional profile and find matching jobs."
         )
     else:
         reply = (
@@ -83,5 +157,8 @@ if prompt := st.chat_input("Type a message", disabled=use_kb and not kb_ready):
             "You can also try attaching a PDF or DOCX resume in the sidebar."
         )
 
-    st.session_state.messages.append({"role": "assistant", "content": reply, "sources": sources})
+    st.session_state.messages.append({
+        "role": "assistant", "content": reply, "sources": sources, "jobs": jobs,
+        "time": datetime.now().strftime("%I:%M %p"),
+    })
     st.rerun()

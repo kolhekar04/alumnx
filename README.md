@@ -1,6 +1,6 @@
 # Alumnx AI Assistant
 
-Alumnx Assistant is a Streamlit app with session-based chat history, PDF or DOCX resume attachments, and a cited program Q&A preview. The scripted demo runs without credentials. Streamlit holds attachments in server memory for the session. The app leaves their contents unread and saves no copy to disk. Reloading the page starts a new session.
+Alumnx Assistant is a Streamlit app with session-based chat history, PDF or DOCX resume attachments, and a cited program Q&A preview. The scripted demo runs without credentials. Streamlit holds attachments in server memory for the session. The app reads an attachment locally when you request a preview and saves no copy to disk. Reloading the page starts a new session.
 
 ## Setup
 
@@ -50,6 +50,18 @@ With the Gemini key and Supabase API settings already in `.env`, use the followi
 For dashboard-only setup, run `index_knowledge_base` without `--apply` to create the ignored `.alumnx/load_knowledge_base.sql` file. In Supabase SQL Editor, run `supabase/001_knowledge_base.sql` first, then the generated load file. Run the verifier after activation. If a direct migration fails after the load file is written, retry with `index_knowledge_base --apply-existing` to reuse the embeddings. Update the reviewed seed and re-index when the source changes. A change in embedding dimension also requires a schema migration.
 
 Start Streamlit and toggle **Enable program Q&A** in the sidebar. Try **What does the Standard AI FDE Accelerator plan cost including GST?** The verifier checks the retrieved pricing passage separately from whether the generated answer cites it.
+
+## Live job search
+
+Set `ALUMNX_MCP_URL` in local `.env` and enable **Search jobs by keyword** in the sidebar. Enter a short public role or skill such as **Python**. Each search reads the MCP tool schema, calls only `search_jobs_by_keyword`, and shows up to five results with original application links. This mode takes precedence over program Q&A. Chat history and attachments stay out of the keyword request.
+
+## Resume matching
+
+Upload a fictional PDF or DOCX and click **Preview skills locally**. The local preview uses a fixed skill list and the largest explicit whole-year duration in the document. Check it before sharing, especially if the resume lists several project durations. Text-based PDFs up to 10 pages and files up to 5 MB are supported. Scans need a text-based copy.
+
+Confirm the fictional profile and select **Find matching jobs**. Gemini extracts the structured skills and years from the preview. If the extracted values differ from the preview, the search stops. Alumnx Jobs receives the confirmed skill and experience summary via the resume tool. The original document and chat history stay local. The Gemini proxy logs requests and replies.
+
+Up to five portal results are ranked locally. Each shared skill adds one point. Experience inside the advertised range adds one point, outside subtracts one, and missing or unrecognized ranges have no effect. Ties preserve portal order. Each result keeps its original application link.
 
 ## Checks during development
 

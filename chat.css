@@ -1,0 +1,76 @@
+[data-testid="stAppViewContainer"] {
+    background-color: #d9ede5;
+    background-image: radial-gradient(#bddbd0 0.85px, transparent 1px);
+    background-size: 18px 18px;
+    color: #162d2a;
+}
+[data-testid="stHeader"] { background: #075e54; height: 3.75rem; }
+[data-testid="stHeader"] button { color: white; }
+[data-testid="stSidebar"] { background: #edf8f4; color: #152e2b; }
+[data-testid="stSidebar"] h3 { color: #075e54; font-size: 1rem; }
+.brand { font-size: 1.36rem; font-weight: 750; color: #075e54; }
+.brand span { font-weight: 400; }
+[data-testid="stMainBlockContainer"] {
+    padding: 4.25rem clamp(1rem, 6vw, 6rem) 6rem;
+    max-width: 1180px;
+}
+.st-key-chat_header {
+    position: sticky;
+    top: 3.75rem;
+    z-index: 5;
+    background: #075e54;
+    border-radius: 14px;
+    box-shadow: 0 2px 5px #16383220;
+}
+.profile { display: flex; align-items: center; gap: 13px; padding: 13px 20px; color: white; }
+.profile strong { font-size: 1.08rem; }
+.profile small { color: #dcf8e7; }
+.avatar {
+    background: #b9f6bd;
+    color: #075e54;
+    font-size: 1.4rem;
+    font-weight: 700;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+}
+[data-testid="stAlert"] [role="alert"] {
+    background: #fff6d9;
+    color: #544a2b;
+    border-radius: 12px;
+    padding: .5rem .9rem;
+}
+[data-testid="stAlert"] p { font-size: .84rem; }
+[data-testid="stChatMessage"] {
+    width: fit-content;
+    max-width: 80%;
+    min-width: 6rem;
+    padding: .7rem 1rem .5rem;
+    background: white;
+    color: #172626;
+    border-radius: 0 15px 15px 15px;
+    box-shadow: 0 1px 2px #13292024;
+    overflow-wrap: anywhere;
+}
+[data-testid="stChatMessage"] > :first-child { display: none; }
+[data-testid="stChatMessageContent"] { min-width: 0; width: auto; }
+[class*="st-key-bubble_user_"] [data-testid="stChatMessage"] {
+    margin-left: auto;
+    background: #b9f6bd;
+    border-radius: 15px 0 15px 15px;
+}
+[data-testid="stChatMessage"] [data-testid="stText"] { font-family: inherit; }
+[data-testid="stChatMessage"] [data-testid="stVerticalBlock"] { gap: .45rem; }
+.timestamp { font-size: .7rem; color: #586d69; text-align: right; }
+[data-testid="stBottom"], [data-testid="stBottom"] > div { background: #c5e4db; }
+[data-testid="stChatInput"] { background: white; border-radius: 26px; color: #172626; }
+[data-testid="stChatInput"] textarea { color: #172626; }
+[data-testid="stChatInputSubmitButton"] { background: #008069; color: white; border-radius: 50%; }
+[data-testid="stLinkButton"] a { color: #006b58; border-color: #a0d6bf; }
+@media (max-width: 640px) {
+    [data-testid="stChatMessage"] { max-width: 94%; }
+    [data-testid="stMainBlockContainer"] { padding-inline: .75rem; }
+    .profile { padding: 10px 14px; }
+}
