@@ -24,6 +24,7 @@ class Usage(BaseModel):
     outputs: int | None = Field(default=None, ge=0)
     total: int | None = Field(default=None, ge=0)
     characters: int | None = Field(default=None, ge=0)
+    query_length: int | None = Field(default=None, ge=0)
 
 
 class Turn(BaseModel):
@@ -47,7 +48,7 @@ def measure_turn():
         _current.reset(token)
 
 
-def record_usage(stage, model, response):
+def record_usage(stage, model, response, *, query_length=None):
     calls = _current.get()
     if calls is None:
         return
@@ -59,6 +60,7 @@ def record_usage(stage, model, response):
     calls.append(Usage(
         stage=stage,
         model=model,
+        query_length=query_length,
         inputs=getattr(metadata, "prompt_token_count", None),
         outputs=outputs,
         total=getattr(metadata, "total_token_count", None),
@@ -67,9 +69,14 @@ def record_usage(stage, model, response):
 
 
 def estimated_inr(call: Usage) -> Decimal | None:
-    """Only estimate when all required counts and local proxy rates are present."""
+    """Apply configured rates, falling back to text length only for text embeddings."""
     if call.stage == "Query embedding":
-        charge = [("EMBEDDING_INR_PER_MILLION_CHARS", call.characters)]
+        tokens = call.inputs if call.inputs is not None else call.total
+        if tokens is not None:
+            charge = [("EMBEDDING_INR_PER_MILLION_TOKENS", tokens)]
+        else:
+            count = call.characters if call.characters is not None else call.query_length
+            charge = [("EMBEDDING_INR_PER_MILLION_CHARS", count)]
     else:
         charge = [
             ("GENERATION_INR_PER_MILLION_INPUT", call.inputs),
@@ -145,7 +152,7 @@ def show_insights(messages: list[dict]):
             label = f"₹{cost:.6f}" if complete else "Cost unavailable"
             st.caption(f"Q{index} · {turn.category} · {turn.rating or 'Unrated'} · {label}")
         if missing:
-            st.caption("Conversation cost unavailable. A provider count or pricing rate is missing.")
+            st.caption(f"Conversation cost unavailable. Known subtotal: ?{total_cost:.6f}. Missing rates or counts prevent a complete estimate.")
         else:
             st.caption(f"Estimated Gemini cost for this chat: ₹{total_cost:.6f}")
         if rows:

@@ -93,3 +93,37 @@ def test_account_controls_save_reopen_delete_and_clear_on_logout():
         logout.assert_called_once_with("test-session")
         assert "account_token" not in app.session_state
         assert app.session_state.messages == []
+
+
+@pytest.mark.parametrize("status,code,label", [
+    (429, "over_email_send_rate_limit", "Email sending limit"),
+    (429, "over_request_rate_limit", "Too many requests"),
+    (400, "email_address_not_authorized", "custom SMTP"),
+])
+def test_signup_messages_do_not_leak_details(monkeypatch, status, code, label):
+    monkeypatch.setenv("SUPABASE_URL", "https://fictional.supabase.co")
+    monkeypatch.setenv("SUPABASE_KEY", "fictional-key")
+    response = httpx.Response(status, json={"code": code, "message": "hidden-detail"}, headers={"Retry-After": "90"})
+    with patch("accounts.httpx.request", return_value=response):
+        with pytest.raises(accounts.AccountError, match=label) as caught:
+            accounts.authenticate("demo@example.org", "fixture", register=True)
+        assert "hidden-detail" not in str(caught.value)
+        if status == 429:
+            assert "90 seconds" in str(caught.value)
+
+
+def test_signup_cooldown_blocks_repeat_email_but_allows_login():
+    with patch("accounts.authenticate", side_effect=[None, "fixture"]), patch("accounts.list_chats", return_value={}):
+        app = AppTest.from_file("../app.py", default_timeout=30).run()
+
+        def submit(label):
+            app.text_input[0].set_value("demo@example.org")
+            app.text_input[1].set_value("fixture-password")
+            next(button for button in app.button if button.label == label).click().run()
+            assert not app.exception
+
+        submit("Create account")
+        submit("Create account")
+        assert any("before requesting another" in message.value for message in app.warning)
+        submit("Sign in")
+        assert app.session_state.account_token == "fixture"

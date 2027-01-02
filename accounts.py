@@ -18,6 +18,33 @@ class AccountError(Exception):
     """Safe, user-facing failure."""
 
 
+class RateLimited(AccountError):
+    def __init__(self, response: httpx.Response):
+        delay = response.headers.get("retry-after", "").strip()
+        self.seconds = int(delay) if delay.isascii() and delay.isdigit() and 0 < len(delay) <= 8 else 0
+        if self.seconds:
+            guidance = f"Try again in {self.seconds} seconds."
+        else:
+            guidance = "Please wait before trying again."
+        if auth_code(response) == "over_email_send_rate_limit":
+            reason = "Email sending limit reached. Check your inbox and spam folder first."
+            if not self.seconds:
+                guidance = "If the project quota is exhausted, wait an hour before retrying."
+        else:
+            reason = "Too many requests."
+        super().__init__(f"{reason} {guidance}")
+
+
+def auth_code(response: httpx.Response) -> str:
+    try:
+        data = response.json()
+    except ValueError:
+        return ""
+    if isinstance(data, dict):
+        return data.get("code") or data.get("error_code") or ""
+    return ""
+
+
 class Citation(BaseModel):
     heading: str
     source: str
@@ -80,9 +107,12 @@ def request(method, route, *, token=None, body=None, params=None):
             method, url + route, headers=headers, json=body, params=params, timeout=12
         )
         if response.status_code == 429:
-            raise AccountError("Too many attempts. Please wait and try again.")
+            raise RateLimited(response)
         if response.status_code in (401, 403) and token:
             raise AccountError("Your session expired. Sign out and sign in again.")
+        if response.is_error and route == "/auth/v1/signup":
+            if auth_code(response) == "email_address_not_authorized":
+                raise AccountError("The email provider restricts this address. Ask the app owner to configure custom SMTP.")
         if response.is_error and route.startswith("/auth/"):
             raise AccountError("Check your email, password and email confirmation, then try again.")
         response.raise_for_status()

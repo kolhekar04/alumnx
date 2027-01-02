@@ -27,7 +27,7 @@ def test_demo_chat_preserves_and_clears_session_history():
     other_session = AppTest.from_file(str(APP_PATH)).run()
     assert other_session.session_state.messages == []
 
-    app.button[0].click().run()
+    next(b for b in app.button if b.label == "Clear chat").click().run()
     assert not app.exception
     assert app.session_state.messages == []
 

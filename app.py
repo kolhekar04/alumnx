@@ -1,12 +1,18 @@
+import accounts
+from time import monotonic
+from math import ceil
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 import streamlit as st
+from dotenv import load_dotenv
 
 from chat_insights import RATINGS, Turn, measure_turn, show_insights
 from knowledge_base import knowledge_base_ready
 
+
+load_dotenv(Path(__file__).with_name(".env"), interpolate=False, encoding="utf-8-sig")
 
 st.set_page_config(page_title="Alumnx Assistant", page_icon="🎓")
 
@@ -32,7 +38,6 @@ REQUIRE_LOGIN = os.getenv("ALUMNX_REQUIRE_SIGN_IN", "").lower() == "true" or os.
 
 
 def account_panel():
-    import accounts
 
     token = st.session_state.get("account_token")
     with st.expander("Saved chats" if token else "Sign in or create account", expanded=REQUIRE_LOGIN and not token):
@@ -45,28 +50,26 @@ def account_panel():
                 login = st.form_submit_button("Sign in")
                 register = st.form_submit_button("Create account")
             if login or register:
+                remaining = ceil(st.session_state.get("signup_after", 0) - monotonic())
+                if register and remaining > 0:
+                    st.warning(f"Check your inbox first. Please wait {remaining} seconds before requesting another signup email.")
+                    return
                 try:
                     token = accounts.authenticate(email, password, register=register)
+                except accounts.RateLimited as error:
+                    if register:
+                        st.session_state.signup_after = monotonic() + (error.seconds or 60)
+                    st.warning(str(error))
+                    return
                 except accounts.AccountError as error:
                     st.error(str(error))
                     return
                 if token:
                     st.session_state.account_token = token
                     st.rerun()
-                st.info("Check your inbox for a confirmation email, then sign in.")
+                st.session_state.signup_after = monotonic() + 60
+                st.info("Check your inbox and spam folder for a confirmation email, then sign in. Wait at least 60 seconds before requesting another email.")
             return
-
-        if st.button("Sign out"):
-            try:
-                accounts.sign_out(token)
-            except accounts.AccountError:
-                st.session_state.logout_warning = True
-            st.session_state.pop("account_token", None)
-            st.session_state.messages = []
-            st.session_state.pop("selected_chat", None)
-            st.session_state.upload_id += 1
-            reset_preview()
-            st.rerun()
 
         st.caption("Save a copy of the visible conversation, including citations, job cards, ratings and usage. Uploaded files stay local. Clear chat only clears the current view.")
         try:
@@ -100,7 +103,16 @@ if REQUIRE_LOGIN and not st.session_state.get("account_token"):
 
 with st.sidebar:
     st.html('<div class="brand">Alumnx<span> Assistant</span></div>')
+    if st.session_state.pop("start_chat", False):
+        st.session_state.workspace_view = "Chat"
     view = st.radio("Workspace", ["Chat", "Dashboard"], key="workspace_view", horizontal=True, label_visibility="collapsed")
+    if st.button("New chat", icon=":material/add:", use_container_width=True):
+        st.session_state.messages = []
+        st.session_state.pop("selected_chat", None)
+        st.session_state.upload_id += 1
+        reset_preview()
+        st.session_state.start_chat = True
+        st.rerun()
     st.subheader("Resume")
     resume = st.file_uploader(
         "Upload your resume",
@@ -159,6 +171,19 @@ with st.sidebar:
         "Auto-route public messages", disabled=use_jobs or use_kb,
         help="Turn off the manual modes first. Public program questions go to Gemini. Only recognized job keywords go to Alumnx Jobs.",
     ) and not (use_jobs or use_kb)
+    token = st.session_state.get("account_token")
+    if token and st.button("Sign out", use_container_width=True):
+        try:
+            accounts.sign_out(token)
+        except accounts.AccountError:
+            st.session_state.logout_warning = True
+        st.session_state.pop("account_token", None)
+        st.session_state.messages = []
+        st.session_state.pop("selected_chat", None)
+        st.session_state.upload_id += 1
+        reset_preview()
+        st.rerun()
+
     account_panel()
     if view == "Chat":
         show_insights(st.session_state.messages)

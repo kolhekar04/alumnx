@@ -42,7 +42,7 @@ def embed_text(client: genai.Client, text: str) -> list[float]:
         contents=text,
         config=types.EmbedContentConfig(output_dimensionality=EMBEDDING_DIMENSION),
     )
-    record_usage("Query embedding", EMBEDDING_MODEL, result)
+    record_usage("Query embedding", EMBEDDING_MODEL, result, query_length=len(text))
     embeddings = result.embeddings or []
     if len(embeddings) != 1:
         raise ValueError("Gemini did not return exactly one embedding.")

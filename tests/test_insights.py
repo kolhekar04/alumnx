@@ -66,7 +66,7 @@ def test_user_can_change_rating_and_clear_insights():
     assert "Happy: 1" in [item.value for item in app.sidebar.markdown if "Happy:" in item.value][0]
     app.get("pills")[0].set_value("Not happy").run()
     assert app.session_state.messages[-1]["turn"]["rating"] == "Not happy"
-    app.button[0].click().run()
+    next(b for b in app.button if b.label == "Clear chat").click().run()
     assert not app.get("pills")
     assert not app.exception
 

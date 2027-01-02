@@ -1,4 +1,4 @@
-from io import BytesIO
+﻿from io import BytesIO
 from unittest.mock import MagicMock, patch
 
 from docx import Document
@@ -79,12 +79,12 @@ def test_sidebar_requires_confirmation_and_resets_on_removal():
             "fictional.docx", fictional_document(),
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         )).run()
-        app.button[0].click().run()
+        next(b for b in app.button if b.label == "Preview skills locally").click().run()
         assert not app.exception
-        assert app.button[1].disabled
+        assert next(b for b in app.button if b.label == "Find matching jobs").disabled
         match.assert_not_called()
         app.checkbox[0].check().run()
-        app.button[1].click().run()
+        next(b for b in app.button if b.label == "Find matching jobs").click().run()
         assert not app.exception
         match.assert_called_once_with(Profile(skills=["Python", "SQL", "AWS"], years=5))
         assert app.session_state.messages[-1]["content"] == "Fictional matches"

@@ -74,6 +74,7 @@ def summarize(turns, price=estimated_inr):
                 "Query": number, "Stage": call.stage, "Model": call.model,
                 "Input": call.inputs, "Output incl. thinking": call.outputs,
                 "Reported tokens": call.total, "Billable characters": call.characters,
+                "Query length (chars)": call.query_length,
                 "Est. INR": float(estimate) if estimate is not None else None,
             })
     total = None if None in costs else sum(costs, Decimal(0))
@@ -326,17 +327,26 @@ def render_dashboard(messages, token):
         queries, stages, cost = summarize(turns, sample_price if sample else estimated_inr)
         ratings = [feedback(entry) for entry in entries]
         totals = [stage["Reported tokens"] for stage in stages if stage["Reported tokens"] is not None]
+        partial = cost is None and any(row["Est. INR"] is not None for row in stages)
+        if partial:
+            cost = sum(row["Est. INR"] for row in stages if row["Est. INR"] is not None)
         count = len({item.conversation for item in entries})
         with st.container(key="report_metrics"):
             cards = st.columns(4, gap="small")
             for card, label, number in zip(
-                cards, ["Total conversations", "Total queries", "Total tokens", "Estimated cost"],
+                cards, ["Total conversations", "Total queries", "Total tokens", "Partial cost" if partial else "Estimated cost"],
                 [f"{count:,}", f"{len(turns):,}", f"{sum(totals):,}" if totals else "—",
                  money(cost) if stages else "—"],
                 strict=True,
             ):
                 with card, st.container(border=True):
                     st.metric(label, number)
+        if partial:
+            missing = sum(row["Est. INR"] is None for row in stages)
+            st.caption(f"Partial estimate: {missing} of {len(stages)} calls lack pricing or usage. Only priced stages are included.")
+        if not sample and any(row["Stage"] == "Query embedding" and row["Input"] is None
+                              and row["Reported tokens"] is None and row["Est. INR"] is not None for row in stages):
+            st.caption("Embedding cost uses an approximate 4 characters per token when token counts are missing.")
         distribution(entries, ratings)
         left, right = st.columns([.95, 1.15], gap="small")
         with left, st.container(border=True):
