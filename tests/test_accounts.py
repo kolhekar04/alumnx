@@ -64,9 +64,16 @@ def test_account_controls_save_reopen_delete_and_clear_on_logout():
         assert token == "test-session"
         saved[chat_id] = accounts.snapshot(messages)
 
-    with patch("accounts.authenticate", return_value="test-session"), patch(
+    row = {"saved_at": "2027-01-01T12:00:00Z", "started": "2027-01-01T08:11:00Z",
+           "opening": "Demo question"}
+
+    def rename(token, key, title):
+        assert (token, key) == ("test-session", chat_id)
+        row["title"] = title
+
+    with patch("accounts.rename_chat", side_effect=rename), patch("accounts.authenticate", return_value="test-session"), patch(
         "accounts.save_chat", side_effect=save
-    ), patch("accounts.list_chats", side_effect=lambda token: dict.fromkeys(saved, "Demo time")), patch(
+    ), patch("accounts.list_chats", side_effect=lambda token: dict.fromkeys(saved, row)), patch(
         "accounts.load_chat", side_effect=lambda token, key: saved[key]
     ), patch("accounts.delete_chat", side_effect=lambda token, key: saved.pop(key)), patch(
         "accounts.sign_out"
@@ -83,6 +90,11 @@ def test_account_controls_save_reopen_delete_and_clear_on_logout():
         click("Sign in")
         assert not saved
         click("Save a copy")
+        assert app.selectbox(key="selected_chat").options == ["Demo question"]
+        assert any("Started:" in item.value for item in app.text)
+        next(w for w in app.text_input if w.label == "Chat name").set_value("Python shortlist")
+        click("Save name")
+        assert app.selectbox(key="selected_chat").options == ["Python shortlist"]
         click("Clear chat")
         assert not app.session_state.messages and saved
         click("Open saved chat")
@@ -141,3 +153,60 @@ def test_message_times_follow_browser_zone_after_reload():
     assert message_time(reply, "America/New_York") == "01:30 PM"
     assert message_time(reply, None) == "06:30 PM UTC"
     assert message_time(ANSWER, "Asia/Kolkata") == "10:15 AM"
+
+
+def test_rename_only_changes_title():
+    chat_id = str(uuid4())
+    with patch("accounts.request", return_value=[{"id": chat_id}]) as request:
+        accounts.rename_chat("demo", chat_id, "  Interview preparation  ")
+        request.assert_called_once_with("PATCH", accounts.CHATS, token="demo",
+                                        params={"id": f"eq.{chat_id}", "select": "id"},
+                                        body={"title": "Interview preparation"})
+        for title in ("  ", "x" * 81):
+            with pytest.raises(accounts.AccountError):
+                accounts.rename_chat("demo", chat_id, title)
+        request.assert_called_once()
+
+
+def test_hosted_guest_access_and_account_boundary(monkeypatch):
+    monkeypatch.setenv("ALUMNX_REQUIRE_SIGN_IN", "true")
+    with patch("accounts.request") as request, patch(
+        "qa_agent.ask_knowledge_base", return_value={"reply": "Public program answer"}
+    ) as qa, patch("job_search.search_jobs", return_value={"reply": "Demo jobs"}) as jobs:
+        app = AppTest.from_file(APP, default_timeout=30).run()
+
+        def click(label):
+            next(b for b in app.button if b.label == label).click().run()
+            assert not app.exception
+
+        assert app.button(key="continue_guest").label == "Continue as guest"
+        click("Already have an account? Sign in")
+        click("Continue as guest")
+        assert app.radio(key="workspace_view").value == "Chat"
+        assert not app.text_input and app.file_uploader
+        assert not any(b.label in ("Save a copy", "Open saved chat", "Delete saved copy") for b in app.button)
+        question = "Which programs are available?"
+        app.chat_input[0].set_value(question).run()
+        qa.assert_called_once_with(question, "")
+        app.get("pills")[0].set_value("Happy").run()
+        click("New chat")
+        app.chat_input[0].set_value("Find Python jobs").run()
+        jobs.assert_called_once_with("Python")
+        app.radio(key="workspace_view").set_value("Dashboard").run()
+        assert not app.exception and not app.chat_input and not app.file_uploader
+        assert app.radio(key="insights_scope").options == ["Current session", "Sample data"]
+        assert app.metric[1].value == "2"
+        assert app.session_state.guest_chats[0][-1]["turn"]["rating"] == "Happy"
+        app.radio(key="insights_scope").set_value("Sample data").run()
+        assert not app.exception and any("Sample data" in c.value for c in app.caption)
+        click("End guest session")
+        assert not app.chat_input and not app.session_state.messages
+        assert "guest_chats" not in app.session_state
+        request.assert_not_called()
+        with patch("accounts.authenticate", return_value="example"), patch("accounts.list_chats", return_value={}):
+            app.text_input[0].set_value("demo@example.org")
+            app.text_input[1].set_value("fictional-password")
+            click("Sign in")
+            assert app.session_state.account_token == "example"
+            assert not app.session_state.messages
+            assert any(b.label == "Save a copy" for b in app.button)

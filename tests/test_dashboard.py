@@ -45,8 +45,7 @@ def test_guest_dashboard_preserves_chat_and_never_loads_other_users():
         assert app.metric[1].label == "Total queries"
         assert app.metric[1].value == "1"
         assert app.session_state.messages[-1]["turn"]["rating"] == "Happy"
-        app.radio(key="insights_scope").set_value("Saved chats").run()
-        assert "Sign in" in app.info[0].value
+        assert app.radio(key="insights_scope").options == ["Current session", "Sample data"]
         fetch.assert_not_called()
         app.radio(key="workspace_view").set_value("Chat").run()
         assert not app.exception

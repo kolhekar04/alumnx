@@ -86,7 +86,7 @@ Up to five portal results are ranked locally. Each shared skill adds one point. 
 
 ## Sign-in and saved chats
 
-Apply `supabase/002_saved_chats.sql` once in the Supabase SQL Editor. Enable email/password sign-in in Supabase Auth and configure the confirmation redirect for your app. The runtime uses the project URL, publishable key and the signed-in user's access token. Postgres restricts each account to its own copies.
+Apply `supabase/002_saved_chats.sql` and then `supabase/003_chat_titles.sql` once in the Supabase SQL Editor. Enable email/password sign-in in Supabase Auth and configure the confirmation redirect for your app. The runtime uses the project URL, publishable key and the signed-in user's access token. Postgres restricts each account to its own copies.
 
 Open **Sign in or create account** in the sidebar. After registration, confirm your email if prompted, then sign in. Choose **Save a copy** to store the current messages, citation labels and job cards. The file, extracted resume preview and full knowledge-base passages are excluded. Use **Saved chats** to open or delete a copy. Opening replaces your current conversation. The picker shows the 50 most recent copies by UTC time.
 
@@ -140,4 +140,4 @@ For optional LangSmith reporting, set `LANGSMITH_API_KEY` in the ignored local `
 3. In Supabase Authentication > URL Configuration, set the Site URL to your Render HTTPS address. Set the email-confirmation destination to the app root. Add any needed development redirect URL separately. Review who can register before sharing the hosted link, as signed-in users share the organizer's quota.
 4. Check `/_stcore/health` and the app page. Sign in, ask a public program question, check the citation, rate it and save a copy. Sign out, sign in again, reopen the saved copy and confirm the rating. Verify keyword search and fictional matching, then delete the copy. The private full PDF reader requires the local archive and is unavailable on a clean host. Program retrieval uses Supabase.
 
-Hosted mode requires sign-in before showing chat and upload controls. Local mode supports the guest demo. To test the gate in PowerShell, set `$env:ALUMNX_REQUIRE_SIGN_IN = "true"` before starting Streamlit. Remove the setting after the check with `Remove-Item Env:ALUMNX_REQUIRE_SIGN_IN`.
+Hosted mode opens the account page. Choose **Continue as guest** on either form for Auto chat, job search, fictional resume matching and read-only session or sample analytics. **End guest session** clears guest activity and returns to sign-in. Saved chats require an account. Local mode supports the guest demo. To test the gate in PowerShell, set `$env:ALUMNX_REQUIRE_SIGN_IN = "true"` before starting Streamlit. Remove the setting after the check with `Remove-Item Env:ALUMNX_REQUIRE_SIGN_IN`.

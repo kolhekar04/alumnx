@@ -102,6 +102,8 @@ def request(method, route, *, token=None, body=None, params=None):
     ):
         raise AccountError("Check the Supabase URL and publishable key.")
     headers = {"apikey": key}
+    if method == "PATCH":
+        headers["Prefer"] = "return=representation"
     if token:
         headers["Authorization"] = f"Bearer {token}"
     try:
@@ -146,14 +148,21 @@ def save_chat(token: str, messages: list[dict]):
     request("POST", CHATS, token=token, body={"messages": snapshot(messages)})
 
 
-def list_chats(token: str) -> dict[str, str]:
+def rename_chat(token: str, chat_id: str, title: str):
+    title = title.strip()
+    if not 1 <= len(title) <= 80:
+        raise AccountError("Enter a chat name of 1 to 80 characters.")
+    updated = request("PATCH", CHATS, token=token, body={"title": title},
+                      params={"id": f"eq.{UUID(chat_id)}", "select": "id"})
+    if not updated:
+        raise AccountError("This saved conversation is unavailable.")
+
+
+def list_chats(token: str) -> dict[str, dict]:
     rows = request("GET", CHATS, token=token, params={
-        "select": "id,saved_at", "order": "saved_at.desc", "limit": 50,
+        "select": "id,title,saved_at,started:messages->0->>sent_at,opening:messages->0->>content", "order": "saved_at.desc", "limit": 50,
     })
-    return {
-        row["id"]: datetime.fromisoformat(row["saved_at"]).strftime("%d %b %Y, %H:%M:%S UTC")
-        for row in rows
-    }
+    return {row["id"]: row for row in rows}
 
 
 def dashboard_chats(token: str) -> list[tuple[str, list[dict]]]:

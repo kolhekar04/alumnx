@@ -266,7 +266,7 @@ def recent(entries, queries, feedbacks):
     )
 
 
-def render_dashboard(messages, token):
+def render_dashboard(messages, token, *, session_chats=None):
     with st.container(key="dashboard"):
         with st.container(key="analytics_header"):
             title, calendar = st.columns([2.7, 1], vertical_alignment="center")
@@ -277,16 +277,14 @@ def render_dashboard(messages, token):
                     '<h1>Agent Analytics Dashboard</h1>'
                     '<span>Questions, feedback, sentiment and Gemini usage</span></div></div>'
                 )
+        scopes = ["Current chat", "Saved chats", "Sample data"] if token else ["Current session", "Sample data"]
         scope = st.radio(
-            "View activity", ["Current chat", "Saved chats", "Sample data"],
+            "View activity", scopes,
             key="insights_scope", horizontal=True, label_visibility="collapsed",
         )
         sample = scope == "Sample data"
         chats = []
         if scope == "Saved chats":
-            if not token:
-                st.info("Sign in from the sidebar to view your saved chats.")
-                return
             try:
                 chats = accounts.dashboard_chats(token)
             except accounts.AccountError as error:
@@ -300,7 +298,11 @@ def render_dashboard(messages, token):
                 chats = [(label, items) for label, items in chats if label == selected]
             entries = activity(chats)
         else:
-            entries = example_activity() if sample else activity([("Current chat", messages)])
+            if sample:
+                entries = example_activity()
+            else:
+                conversations = [(f"Chat {n}", items) for n, items in enumerate(session_chats or [], 1)]
+                entries = activity([*conversations, ("Current chat", messages)])
 
         # Supabase supplies newest copies first. Keep each copy's query order.
         copy_order = {label: -i for i, (label, _) in enumerate(chats)}
@@ -318,11 +320,12 @@ def render_dashboard(messages, token):
                         return
                     entries = [entry for entry in entries if window[0] <= entry.day <= window[1]]
         if sample:
-            st.caption("Sample data · Fictional conversations and illustrative rates. Your account totals are separate.")
+            st.caption("Sample data · Fictional conversations and illustrative rates. These figures are separate from your session.")
         elif scope == "Saved chats":
             st.caption("Latest 50 private copies · Repeated turns use the latest rating. Older replies use the save date when their original date is missing.")
         else:
-            st.caption("Current session · Save a copy to include these replies in saved history.")
+            st.caption("Current session · Read-only analytics for this session." if not token else
+                       "Current chat · Save a copy to include these replies in saved history.")
         if not entries:
             st.info("No activity here yet. Send a message, change the dates or choose Sample data to explore the dashboard.")
             return

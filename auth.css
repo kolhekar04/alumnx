@@ -74,3 +74,16 @@
     .account-brand {font-size:clamp(1.5rem,6vw,2rem);}
     [data-testid="stApp"] .st-key-account_screen h1 {font-size:3rem;line-height:1.1;}
 }
+
+[data-testid="stApp"] .st-key-account_screen .st-key-continue_guest button {
+    width:100%;
+    min-height:48px;
+    background:#00584f;
+    color:white;
+    border:1px solid #b9f6bd;
+    text-decoration:none;
+    font-weight:600;
+}
+[data-testid="stApp"] .st-key-account_screen .st-key-continue_guest button:hover {
+    background:#00443c;
+}

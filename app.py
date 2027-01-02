@@ -4,6 +4,7 @@ from time import monotonic
 from math import ceil
 import os
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 
 import streamlit as st
@@ -90,6 +91,10 @@ def account_panel(signup=False):
                     login = st.form_submit_button("Sign in")
                     register = st.form_submit_button("Create account")
             if landing:
+                if st.button("Continue as guest", key="continue_guest", width="stretch"):
+                    st.session_state.guest = True
+                    st.session_state.start_chat = True
+                    st.rerun()
                 switch = "Already have an account? Sign in" if signup else "New here? Create account"
                 if st.button(switch, type="tertiary"):
                     st.session_state.signup_view = not signup
@@ -125,9 +130,31 @@ def account_panel(signup=False):
             if not chats:
                 st.caption("No saved chats yet.")
                 return
+            def chat_label(chat_id):
+                row = chats[chat_id]
+                name = row.get("title") or " ".join((row.get("opening") or "").split())[:55]
+                return name or "Untitled chat"
+
             selected = st.selectbox(
-                "Recent chats", list(chats), format_func=chats.get, key="selected_chat"
+                "Recent chats", list(chats), format_func=chat_label, key="selected_chat"
             )
+            row = chats[selected]
+            started = row.get("started")
+            stamp = datetime.fromisoformat(started or row["saved_at"])
+            try:
+                zone = ZoneInfo(st.context.timezone or "UTC")
+            except (ZoneInfoNotFoundError, ValueError):
+                zone = timezone.utc
+            when = stamp.astimezone(zone).strftime("%d %b %Y, %I:%M %p %Z")
+            with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+                with st.popover("Rename", icon=":material/edit:"):
+                    with st.form(f"rename_{selected}"):
+                        title = st.text_input("Chat name", value=chat_label(selected), max_chars=80)
+                        if st.form_submit_button("Save name"):
+                            accounts.rename_chat(token, selected, title)
+                            st.rerun()
+                with st.popover("", icon=":material/info:", help="Chat time"):
+                    st.text(f"Started: {when}" if started else f"Saved: {when}. Start time unavailable.")
             if st.button("Open saved chat", help="Replace the current chat with this copy."):
                 st.session_state.messages = accounts.load_chat(token, selected)
                 st.rerun()
@@ -138,7 +165,8 @@ def account_panel(signup=False):
             st.error(str(error))
 
 
-if REQUIRE_LOGIN and not st.session_state.get("account_token"):
+guest = st.session_state.get("guest", False) and not st.session_state.get("account_token")
+if REQUIRE_LOGIN and not guest and not st.session_state.get("account_token"):
     auth_css = Path(__file__).with_name("auth.css").read_text(encoding="utf-8")
     st.html(f"<style>{auth_css}</style>")
     with st.container(key="account_screen"):
@@ -162,7 +190,23 @@ with st.sidebar:
     if st.session_state.pop("start_chat", False):
         st.session_state.workspace_view = "Chat"
     view = st.radio("Workspace", ["Chat", "Dashboard"], key="workspace_view", horizontal=True, label_visibility="collapsed")
+    if guest:
+        st.caption("Guest session · Messages and ratings stay in this session.")
+        if st.button("End guest session", width="stretch", help="Clear guest activity and return to sign in."):
+            st.session_state.clear()
+            st.session_state.signup_view = False
+            st.rerun()
+
+if guest and view == "Dashboard":
+    from dashboard import render_dashboard
+
+    render_dashboard(st.session_state.messages, None, session_chats=st.session_state.get("guest_chats", []))
+    st.stop()
+
+with st.sidebar:
     if st.button("New chat", icon=":material/add:", use_container_width=True):
+        if guest and st.session_state.messages:
+            st.session_state.setdefault("guest_chats", []).append(st.session_state.messages)
         st.session_state.messages = []
         st.session_state.pop("selected_chat", None)
         st.session_state.upload_id += 1
@@ -226,7 +270,7 @@ with st.sidebar:
 
         render_source_search()
     use_auto = st.toggle(
-        "Auto-route public messages", disabled=use_jobs or use_kb,
+        "Auto-route public messages", value=guest, disabled=use_jobs or use_kb,
         help="Turn off the manual modes first. Public program questions go to Gemini. Only recognized job keywords go to Alumnx Jobs.",
     ) and not (use_jobs or use_kb)
     token = st.session_state.get("account_token")
@@ -242,7 +286,8 @@ with st.sidebar:
         reset_preview()
         st.rerun()
 
-    account_panel()
+    if not guest:
+        account_panel()
     if view == "Chat":
         show_insights(st.session_state.messages)
 
