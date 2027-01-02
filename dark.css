@@ -193,3 +193,48 @@
 
 .reply-progress {background:var(--night-chat);color:var(--night-accent);}
 [data-testid="stApp"] [data-testid="stTextInput"] button {color:var(--night-text);}
+
+/* Streamlit renders popovers outside stApp and select fields in a React Aria group. */
+:is([data-testid="stApp"], [data-testid="stPopoverBody"]) :is(
+    [data-testid="stSelectbox"], [data-testid="stMultiSelect"], [data-testid="stDateInput"]
+) [role="group"],
+[data-testid="stSelectboxVirtualDropdown"],
+[data-testid="stPopoverBody"] :is([data-testid="stTextInputRootElement"], [data-baseweb="textarea"]),
+[data-testid="stApp"] [data-testid="stPopoverButton"] {
+    background:var(--night-raised);
+    color:var(--night-text);
+    border-color:#658984;
+}
+[data-testid="stApp"] [data-testid="stPopoverButton"]:hover,
+[data-testid="stApp"] [data-testid="stPopoverButton"][aria-expanded="true"] {
+    background:#274846;
+    border-color:var(--night-accent);
+}
+:is([data-testid="stApp"], [data-testid="stPopoverBody"]) :is(
+    [data-testid="stSelectbox"], [data-testid="stMultiSelect"],
+    [data-testid="stDateInput"]
+) [role="group"]:focus-within,
+[data-testid="stPopoverBody"] [data-testid="stTextInputRootElement"]:focus-within {
+    border-color:var(--night-accent);
+}
+:is([data-testid="stApp"], [data-testid="stPopoverBody"]) :is(
+    [data-testid="stSelectbox"], [data-testid="stMultiSelect"], [data-testid="stDateInput"]
+) [role="group"] :is(input, button),
+[data-testid="stPopoverBody"] :is(input,textarea) {
+    background:transparent;
+    color:var(--night-text);
+    caret-color:var(--night-accent);
+    -webkit-text-fill-color:currentColor;
+}
+[data-testid="stPopoverBody"] :is(input,textarea)::placeholder {
+    color:var(--night-subtle);
+    opacity:1;
+}
+[data-testid="stApp"] [data-testid="stSidebar"] button:disabled {
+    opacity:1;
+    color:var(--night-subtle);
+}
+[data-testid="stApp"] [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stApp"] [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+    opacity:1;
+}
