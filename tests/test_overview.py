@@ -118,6 +118,7 @@ def test_local_reader_in_streamlit_does_not_call_gemini(tmp_path, monkeypatch):
     with patch("gemini_client.create_gemini_client") as model:
         app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=25).run()
         next(item for item in app.toggle if item.label == "Search PDF locally").set_value(True).run()
+        assert any("Enable program Q&A" in note.value and "Gemini" in note.value for note in app.sidebar.caption)
         app.file_uploader[1].set_value(("overview.pdf", pdf_bytes, "application/pdf")).run()
         assert not app.exception
         next(item for item in app.text_input if item.label == "Find an exact phrase").set_value("Interview calls").run()

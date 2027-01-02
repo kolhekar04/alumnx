@@ -322,7 +322,8 @@
     .st-key-dashboard .analytics-brand { margin:0; max-width:100%; height:auto; padding:.5rem 0; }
     .st-key-dashboard [data-testid="stRadio"] [role="radiogroup"] { gap:.2rem .65rem; flex-wrap:wrap; }
     .st-key-dashboard [data-testid="stRadio"] label { min-height:44px; }
-    [data-testid="stSidebar"] { height:100dvh; }
+    /* Keep the mobile drawer above the fixed chat and dashboard titles. */
+    [data-testid="stSidebar"] { height:100dvh; z-index:1000006; }
     [data-testid="stSidebarContent"] {
         overflow-y:auto; overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch;
         scrollbar-width:thin; scrollbar-color:#64a899 #edf8f4;

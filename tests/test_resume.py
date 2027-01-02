@@ -45,7 +45,7 @@ def test_ranking_uses_skills_and_experience_and_keeps_links():
     ]
     ranked = rank_jobs(Profile(skills=["Python", "SQL"], years=5), jobs)
     assert [job["url"] for job in ranked] == ["second", "third", "first"]
-    assert "outside range" in ranked[-1]["reason"]
+    assert "Fresher (years unverified)" in ranked[-1]["reason"]
     assert "unverified" in rank_jobs(Profile(skills=["Python"], years=None), jobs)[0]["reason"]
 
 
@@ -90,3 +90,12 @@ def test_sidebar_requires_confirmation_and_resets_on_removal():
         assert app.session_state.messages[-1]["content"] == "Fictional matches"
         app.file_uploader[0].set_value(None).run()
         assert "resume_preview" not in app.session_state
+
+
+def test_internship_year_does_not_disqualify_fresher_without_bounds():
+    jobs = [{"details": f"Experience: {label} | Skills: Python"} for label in
+            ("Fresher", "Fresher (0-1 years)", "2+ years")]
+    ranked = rank_jobs(Profile(skills=["Python"], years=1), jobs)
+    assert "within range" in ranked[0]["reason"]
+    assert "unverified" in ranked[1]["reason"]
+    assert "outside range" in ranked[2]["reason"]

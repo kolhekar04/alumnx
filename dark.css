@@ -184,3 +184,9 @@
 [data-testid="stApp"] [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
     color:#d1e5e1;
 }
+
+[data-testid="stApp"] [data-testid="stSidebar"] :is(
+    [data-testid="stText"], [data-testid="stText"] *,
+    [data-testid="stFileUploaderFile"] *, [data-testid="stFileUploader"] small,
+    [data-testid="stFileUploaderFileName"], [data-testid="stFileUploaderFileData"] *
+) { color:var(--night-text); }

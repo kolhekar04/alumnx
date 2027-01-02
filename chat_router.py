@@ -103,6 +103,46 @@ def build_router():
     return graph.compile()
 
 
+ORDINAL = re.compile(
+    r'\b(?:the\s+)?(first|second|third|fourth|fifth|sixth|1st|2nd|3rd|4th|5th|6th)'
+    r'\s+(?:one|program|course|item|option)\b', re.I
+)
+
+
+def resolve_program_reference(prompt, history):
+    reference = ORDINAL.search(prompt)
+    if not reference:
+        return prompt
+    ordinal = reference[1].lower()
+    position = int(ordinal[0]) if ordinal[0].isdigit() else (
+        "first", "second", "third", "fourth", "fifth", "sixth"
+    ).index(ordinal) + 1
+    for message in reversed(history):
+        if message.get("role") != "assistant":
+            continue
+        if not message.get("sources") or message.get("turn", {}).get("category") != "Program Q&A":
+            break
+        answer = message["content"]
+        # The model sometimes puts the entire numbered list on one line.
+        items = re.split(r"(?<!\S)\d+[.)][ \t]+", answer)[1:]
+        if not items:
+            items = re.findall(r"(?m)^[ \t]*[-*?][ \t]+(.+)", answer)
+        if not items:
+            intro = re.search(r"\b(?:offers?|includes?|provides?|programs? are)\s*:?\s+|:\s+", answer, re.I)
+            if not intro:
+                break
+            listing = answer[intro.end():].split(". ")[0].strip().rstrip(".")
+            items = re.split(r"\s*(?:[,;]\s*(?:and\s+)?|\s+and\s+)", listing)
+        if len(items) < max(2, position):
+            break
+        name = re.split(r"\s+[-??]\s+|:|\.\s+|\s+\(", items[position-1])[0].strip(" *.")
+        name = re.sub(r"^(?:an?|the)\s+", "", name, flags=re.I)
+        if not name or len(name) > 100 or qa_agent.SENSITIVE_PATTERN.search(name):
+            break
+        return prompt[:reference.start()] + name + prompt[reference.end():]
+    return ""
+
+
 def respond(prompt: str, mode: str, history: list[dict]) -> ChatState:
     recent = history[-6:]
     topic = ""
@@ -113,6 +153,14 @@ def respond(prompt: str, mode: str, history: list[dict]) -> ChatState:
             topic = message["content"]
             break
     previous = recent[-1].get("turn", {}).get("category", "") if recent else ""
+    if (mode in ("auto", "program") and len(prompt) <= 500
+            and not qa_agent.SENSITIVE_PATTERN.search(prompt) and not JOB_WORD.search(prompt)):
+        resolved = resolve_program_reference(prompt, recent)
+        if not resolved and previous == "Program Q&A":
+            return {"category": "Clarification", "reply": "Which program do you mean? Please name it."}
+        if resolved and resolved != prompt:
+            prompt = resolved
+            topic = ""
     with tracing_context(enabled=False):
         return build_router().invoke({
             "mode": mode, "prompt": prompt, "previous_topic": topic, "previous_category": previous,

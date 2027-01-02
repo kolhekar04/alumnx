@@ -69,3 +69,24 @@ def test_same_chat_can_switch_between_search_and_program_questions():
         assert [m["turn"]["category"] for m in app.session_state.messages if m.get("turn")] == [
             "Job search", "Program Q&A",
         ]
+
+
+@pytest.mark.parametrize("answer,expected", [
+    ("Programs: 1. Cloud Studio: projects. 2. Design Lab: workshops.", "Design Lab"),
+    ("1. Design Lab\n2. Cloud Studio", "Cloud Studio"),
+    ("Alumnx offers Cloud Studio, Design Lab, and Data School.", "Design Lab"),
+])
+def test_ordinal_uses_display_order_and_requires_fresh_evidence(answer, expected):
+    import qa_agent
+
+    history = [
+        {"role": "user", "content": "What programs does Alumnx AI Labs offer?", "kb_topic": True},
+        {"role": "assistant", "content": answer, "sources": [{"heading": "Programs"}],
+         "turn": {"category": "Program Q&A"}},
+    ]
+    with patch("qa_agent.create_gemini_client"), patch("qa_agent.embed_text") as embed, \
+            patch("qa_agent.match_passages", return_value=[]), patch("qa_agent.generate_answer") as generate:
+        result = respond("Who is the second one designed for? Cite the source.", "auto", history)
+        assert embed.call_args.args[-1].endswith(f"Who is {expected} designed for? Cite the source.")
+        assert result["reply"] == qa_agent.NOT_FOUND
+        generate.assert_not_called()

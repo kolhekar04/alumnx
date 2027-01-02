@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 
 from chat_insights import RATINGS, Turn, measure_turn, show_insights
 from knowledge_base import knowledge_base_ready
+from job_search import clean_title
 
 
 load_dotenv(Path(__file__).with_name(".env"), interpolate=False, encoding="utf-8-sig")
@@ -200,7 +201,8 @@ with st.sidebar:
 
     if st.session_state.pop("logout_warning", False):
         st.warning("Signed out locally. Supabase logout could not be confirmed.")
-    if st.toggle("Search PDF locally", help="Look up the original PDF text without model requests."):
+    if st.toggle("Search PDF locally", help="Search exact text in the sidebar only. No Gemini requests for PDF lookup."):
+        st.caption("PDF matches appear here only. This search uses no Gemini. For chat answers, turn on Enable program Q&A or Auto-route public messages. Chat uses Gemini to embed the question and generate an answer from the indexed knowledge base.")
         from source_search import render_source_search
 
         render_source_search()
@@ -275,7 +277,7 @@ for index, message in enumerate(st.session_state.messages):
 
         for job in message.get("jobs", []):
             with st.container(border=True):
-                st.text(job["title"])
+                st.text(clean_title(job["title"]))
                 st.caption(job["details"])
                 if job.get("reason"):
                     st.caption(job["reason"])

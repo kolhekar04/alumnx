@@ -102,12 +102,14 @@ def rank_jobs(profile: Profile, jobs: list[dict]) -> list[dict]:
                 fit = int(bounds[1]) <= years <= int(bounds[2])
             elif minimum:
                 fit = years >= int(minimum[1])
-            elif "fresher" in experience.lower():
-                fit = years == 0
+        # A Fresher label alone gives no numeric limit or internship policy.
         explanation = "Shared skills: " + (", ".join(overlap) or "none identified")
         experience_note = {None: "unverified", True: "within range", False: "outside range"}[fit]
+        if fit is None and "fresher" in experience.lower():
+            experience_note = "Fresher (years unverified)"
         points = len(overlap) + {None: 0, True: 1, False: -1}[fit]
-        return points, dict(job, reason=f"{explanation} · Experience: {experience_note}")
+        # Where scores tie, prefer a confirmed fit, then unknown, then a numeric miss.
+        return (points, fit is True, fit is None), dict(job, reason=f"{explanation} · Experience: {experience_note}")
 
     scored = sorted(map(score, jobs), key=lambda pair: pair[0], reverse=True)
     return [job for _, job in scored]

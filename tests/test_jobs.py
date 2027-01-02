@@ -58,3 +58,10 @@ def test_job_chat_uses_keyword_only_and_keeps_results():
         search.assert_called_once_with("Python")
         assert app.session_state.messages[-1]["jobs"][0]["url"] == LINK
         assert app.chat_message[-1].text[0].value == "Python Engineer"
+
+
+def test_resume_title_keeps_company_and_portal_link():
+    body = BODY.replace("**Python Engineer**", "**C++ Engineer (AI)** at Demo Labs")
+    job = parse_jobs(body)["jobs"][0]
+    assert job["title"] == "C++ Engineer (AI) at Demo Labs"
+    assert job["url"] == LINK

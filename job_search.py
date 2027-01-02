@@ -22,6 +22,11 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("mcp.client.streamable_http").disabled = True
 
 
+def clean_title(title: str) -> str:
+    # Resume results put the employer after the closing bold delimiter.
+    return re.sub(r"\*\*(.+?)\*\*", r"\1", title.strip()).strip()
+
+
 def parse_jobs(body: str) -> dict:
     if body.strip().lower().startswith("no active jobs found"):
         return {"reply": EMPTY}
@@ -29,16 +34,17 @@ def parse_jobs(body: str) -> dict:
     jobs = []
     for block in re.split(r"(?m)^\d+\.\s+", body)[1:]:
         title, _, rest = block.strip().partition("\n")
+        title = clean_title(title)
         details, marker, link = rest.rpartition("Apply:")
         link = link.strip()
         parsed = urlsplit(link)
         if (
-            not marker or not title.strip("* ") or not link.startswith("https://")
+            not marker or not title or not link.startswith("https://")
             or parsed.hostname not in {"alumnx.com", "www.alumnx.com", "jobs.alumnx.com"}
             or parsed.username is not None or any(char.isspace() for char in link)
         ):
             return {"reply": FAILED}
-        jobs.append({"title": title.strip("* "), "details": details.strip(), "url": link})
+        jobs.append({"title": title, "details": details.strip(), "url": link})
     if not jobs:
         return {"reply": FAILED}
     return {"reply": "Alumnx Jobs", "jobs": jobs}
