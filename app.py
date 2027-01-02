@@ -9,7 +9,7 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
-from chat_insights import RATINGS, Turn, measure_turn, show_insights
+from chat_insights import message_time, RATINGS, Turn, measure_turn, show_insights
 from knowledge_base import knowledge_base_ready
 from job_search import clean_title
 
@@ -179,10 +179,11 @@ with st.sidebar:
             if st.button("Find matching jobs", disabled=not confirmed, type="primary"):
                 from chat_router import confirmed_match
 
+                requested_at = datetime.now(timezone.utc).isoformat()
                 with st.spinner("Matching roles…"), measure_turn() as calls:
                     matches = confirmed_match(profile)
                 st.session_state.messages.extend([
-                    {"role": "user", "content": "Find jobs for the reviewed fictional profile."},
+                    {"role": "user", "content": "Find jobs for the reviewed fictional profile.", "sent_at": requested_at},
                     {"role": "assistant", "content": matches["reply"], "jobs": matches.get("jobs", []),
                      "turn": Turn(category="Resume matching", usage=calls, created_at=datetime.now(timezone.utc)).model_dump(mode="json")},
                 ])
@@ -284,7 +285,8 @@ for index, message in enumerate(st.session_state.messages):
                 st.link_button("Apply on Alumnx", job["url"])
 
         turn = message.get("turn") if message["role"] == "assistant" else None
-        if sources or turn or message.get("time"):
+        clock = message_time(message, st.context.timezone)
+        if sources or turn or clock:
             with st.container(key=f"reply_actions_{index}", horizontal=True, vertical_alignment="center", gap="small"):
                 if sources:
                     with st.popover("Sources", icon=":material/menu_book:", key=f"sources_{index}"):
@@ -301,13 +303,13 @@ for index, message in enumerate(st.session_state.messages):
                             "Rate this reply", RATINGS, default=turn.get("rating"),
                             key=rating_key, on_change=set_rating, args=(index, rating_key),
                         )
-                if message.get("time"):
-                    st.html(f'<div class="timestamp">{message["time"]}</div>')
+                if clock:
+                    st.html(f'<div class="timestamp">{clock}</div>')
 
 
 placeholder = "Enter a job title or skill" if use_jobs else "Type a message"
 if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not kb_ready):
-    question = {"role": "user", "content": prompt, "time": datetime.now().strftime("%I:%M %p")}
+    question = {"role": "user", "content": prompt, "sent_at": datetime.now(timezone.utc).isoformat()}
     st.session_state.messages.append(question)
     with st.container(key="bubble_user_pending"), st.chat_message("user"):
         st.write(prompt)
@@ -341,7 +343,6 @@ if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not
 
     st.session_state.messages.append({
         "role": "assistant", "content": reply, "sources": sources, "jobs": jobs,
-        "time": datetime.now().strftime("%I:%M %p"),
         "turn": Turn(category=category, usage=calls, created_at=datetime.now(timezone.utc)).model_dump(mode="json"),
     })
     st.rerun()

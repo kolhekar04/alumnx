@@ -10,7 +10,7 @@ from chat_insights import Turn
 
 import httpx
 from dotenv import load_dotenv
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import AwareDatetime, BaseModel, Field, ValidationError, field_validator
 from typing import Literal
 
 
@@ -78,6 +78,7 @@ class Message(BaseModel):
     jobs: list[Opening] = Field(default_factory=list)
     kb_topic: bool = False
     turn: Turn | None = None
+    sent_at: AwareDatetime | None = None
     time: str = Field(default="", pattern=r"^(?:\d{2}:\d{2} [AP]M)?$")
 
 

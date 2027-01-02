@@ -3,7 +3,8 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import lru_cache
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from decimal import Decimal, InvalidOperation
 import os
 from typing import Literal
@@ -11,6 +12,23 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, Field
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+
+def message_time(message: dict, zone: str | None) -> str:
+    """Use the recorded instant, including for older replies with turn metadata."""
+    instant = message.get("sent_at") or (message.get("turn") or {}).get("created_at")
+    if not instant:
+        return message.get("time", "")
+    if isinstance(instant, str):
+        instant = datetime.fromisoformat(instant)
+    if instant.tzinfo is None:
+        return message.get("time", "")
+    try:
+        local = ZoneInfo(zone) if zone else timezone.utc
+    except (ZoneInfoNotFoundError, ValueError):
+        local = timezone.utc
+    label = instant.astimezone(local).strftime("%I:%M %p")
+    return f"{label} UTC" if local is timezone.utc else label
 
 
 Rating = Literal["Happy", "Neutral", "Not happy"]

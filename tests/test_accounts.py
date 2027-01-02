@@ -127,3 +127,17 @@ def test_signup_cooldown_blocks_repeat_email_but_allows_login():
         assert any("before requesting another" in message.value for message in app.warning)
         submit("Sign in")
         assert app.session_state.account_token == "fixture"
+
+
+def test_message_times_follow_browser_zone_after_reload():
+    from chat_insights import message_time
+
+    question, reply = accounts.snapshot([
+        dict(QUESTION, sent_at="2027-01-02T18:29:00Z"),
+        dict(ANSWER, turn={"category": "Program Q&A", "created_at": "2027-01-02T18:30:00Z"}),
+    ])
+    assert message_time(question, "Asia/Kolkata") == "11:59 PM"
+    assert message_time(reply, "Asia/Kolkata") == "12:00 AM"
+    assert message_time(reply, "America/New_York") == "01:30 PM"
+    assert message_time(reply, None) == "06:30 PM UTC"
+    assert message_time(ANSWER, "Asia/Kolkata") == "10:15 AM"
