@@ -215,10 +215,12 @@ def trend(data):
     if not any(row["Tokens"] is not None or row["INR"] is not None for row in data):
         st.caption("No reported usage yet. Try a program question to see Gemini activity.")
         return
+    night = st.session_state.get("dark_mode", False)
+    ink = "#d6e9e5" if night else "#244b43"
     layers = []
     for field, title, color, mark, side in (
-        ("INR", "Estimated cost (INR)", "#a1deca", {"type": "bar", "cornerRadiusTopLeft": 3, "cornerRadiusTopRight": 3, "size": 14}, "right"),
-        ("Tokens", "Reported tokens", "#007864", {"type": "line", "point": {"filled": False, "fill": "white", "size": 45}, "strokeWidth": 2.5}, "left"),
+        ("INR", "Estimated cost (INR)", "#36786b" if night else "#a1deca", {"type": "bar", "cornerRadiusTopLeft": 3, "cornerRadiusTopRight": 3, "size": 14}, "right"),
+        ("Tokens", "Reported tokens", "#68efc5" if night else "#007864", {"type": "line", "point": {"filled": False, "fill": "#17292d" if night else "white", "size": 45}, "strokeWidth": 2.5}, "left"),
     ):
         if any(row[field] is not None for row in data):
             layers.append({
@@ -235,7 +237,9 @@ def trend(data):
                         {"field": "INR", "type": "quantitative", "format": ".6f"}],
         },
         "resolve": {"scale": {"y": "independent"}},
-        "config": {"view": {"stroke": None}, "axis": {"domain": False, "gridColor": "#deefe8"}},
+        "background": "transparent",
+        "config": {"view": {"stroke": None}, "axis": {"domain": False, "labelColor": ink,
+                   "titleColor": ink, "gridColor": "#345054" if night else "#deefe8"}},
     }, use_container_width=True, theme=None)
 
 

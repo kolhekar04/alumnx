@@ -52,7 +52,7 @@ def test_mcp_checks_schema_before_calling_the_keyword_tool():
 def test_job_chat_uses_keyword_only_and_keeps_results():
     with patch("job_search.search_jobs", return_value=parse_jobs(BODY)) as search:
         app = AppTest.from_file("../app.py", default_timeout=20).run()
-        app.toggle[0].set_value(True).run()
+        next(t for t in app.toggle if t.label == "Search jobs by keyword").set_value(True).run()
         app.chat_input[0].set_value("Python").run()
         assert not app.exception
         search.assert_called_once_with("Python")

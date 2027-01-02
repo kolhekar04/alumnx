@@ -1,0 +1,62 @@
+/* Account screen uses the same teal and mint as chat. */
+[data-testid="stApp"]:has(.st-key-account_screen) :is([data-testid="stHeader"],[data-testid="stSidebar"]) { display:none; }
+[data-testid="stAppViewContainer"]:has(.st-key-account_screen) {
+    background:linear-gradient(125deg,#003e39,#007965 60%,#099979);
+}
+[data-testid="stMainBlockContainer"]:has(.st-key-account_screen) {
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    max-width:none;
+    padding:3rem 10vw;
+    isolation:isolate;
+    overflow:hidden;
+}
+[data-testid="stMainBlockContainer"]:has(.st-key-account_screen)::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    background:
+        radial-gradient(ellipse 59% 89% at -10% 2%,#95f9bd33 64%,transparent 64.2%),
+        radial-gradient(ellipse 48% 78% at 2% 117%,#002f3455 67%,transparent 67.2%),
+        radial-gradient(ellipse 72% 105% at 80% -46%,#b9f6bd19 66%,transparent 66.2%),
+        radial-gradient(ellipse 44% 82% at 114% 109%,#003f3955 70%,transparent 70.2%);
+}
+[data-testid="stMainBlockContainer"]:has(.st-key-account_screen) > div {max-width:410px;}
+.account-intro { position:fixed; left:9vw; top:50%; transform:translateY(-50%); width:35vw; color:white; }
+.account-brand {
+    display:flex;
+    align-items:center;
+    gap:.3em;
+    font-size:clamp(2rem,4.65vw,5rem);
+    line-height:1.1;
+    letter-spacing:-.045em;
+    white-space:nowrap;
+}
+.account-brand .lab-mark {width:1.1em; height:1em;}
+.account-brand span {color:#b9f6bd;}
+.account-intro p {max-width:340px;margin-top:2rem;font-size:1.1rem;line-height:1.55;}
+[data-testid="stApp"] .st-key-account_screen {color:white;}
+
+[data-testid="stApp"] .st-key-account_screen h1 {color:white;font-size:2.2rem;padding:0;}
+.st-key-account_screen [data-testid="stForm"] {padding:0;border:0;background:transparent;}
+[data-testid="stApp"] .st-key-account_screen label p {color:white;font-weight:600;}
+[data-testid="stApp"] .st-key-account_screen :is([data-baseweb="input"],[data-baseweb="base-input"],input,[data-testid="stTextInput"] button) {
+    background:#f1fcf7;color:#103931;border-color:transparent;caret-color:#006658;
+}
+[data-testid="stApp"] .st-key-account_screen input {-webkit-text-fill-color:#103931;}
+.st-key-account_screen [data-baseweb="input"]:focus-within {outline:3px solid #95eaba;}
+[data-testid="stApp"] .st-key-account_screen [data-testid="stFormSubmitButton"] button {
+    width:100%;background:#b9f6bd;color:#003d35;border:0;font-weight:700;min-height:48px;
+}
+[data-testid="stApp"] .st-key-account_screen [data-testid="stFormSubmitButton"] button:hover {background:#dbffe0;}
+[data-testid="stApp"] .st-key-account_screen [data-testid="stButton"] button {color:white;text-decoration:underline;text-underline-offset:4px;}
+@media(max-width:900px) {
+    [data-testid="stMainBlockContainer"]:has(.st-key-account_screen) {justify-content:center;padding:3rem 7vw;}
+    .account-intro {position:static; transform:none; width:100%;}
+    .account-intro p {display:none;}
+    .account-brand {font-size:clamp(1.5rem,6vw,2rem);}
+    [data-testid="stApp"] .st-key-account_screen h1 {font-size:3rem;line-height:1.1;}
+}

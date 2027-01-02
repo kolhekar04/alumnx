@@ -1,0 +1,186 @@
+/* Dark palette. Loaded only when the session's Dark mode switch is on. */
+:root {
+    color-scheme: dark;
+    --night-bg: #0c181b;
+    --night-card: #17292d;
+    --night-raised: #20373a;
+    --night-chat: #1c3236;
+    --night-border: #365357;
+    --night-text: #e7f3f0;
+    --night-subtle: #b0c9c6;
+    --night-accent: #69dfbf;
+}
+[data-testid="stApp"], [data-testid="stAppViewContainer"],
+[data-testid="stAppViewContainer"]:has(.st-key-dashboard) {
+    background: var(--night-bg);
+    color: var(--night-text);
+}
+[data-testid="stAppViewContainer"]:has(.st-key-chat_header) {
+    background-image: radial-gradient(#1b3133 .8px, transparent 1px);
+    background-size: 18px 18px;
+}
+[data-testid="stHeader"] { background: #054940; }
+[data-testid="stSidebar"] { background: #112326; color: var(--night-text); scrollbar-color: #47736d #112326; }
+[data-testid="stSidebarContent"] { scrollbar-color: #47736d #112326; }
+.brand, [data-testid="stSidebar"] h3, [data-testid="stLinkButton"] a { color: var(--night-accent); }
+[data-testid="stApp"] :is(h1,h2,h3,h4,h5,h6):not(.analytics-name h1),
+[data-testid="stApp"] :is([data-testid="stWidgetLabel"], [data-testid="stText"], [data-testid="stCheckbox"] label, [data-testid="stRadio"] label) {
+    color: var(--night-text);
+}
+[data-testid="stApp"] [data-testid="stCaptionContainer"] p,
+[data-testid="stApp"] .timestamp { color: var(--night-subtle); }
+[data-testid="stChatMessage"] { color: var(--night-text); background: var(--night-chat); }
+[class*="st-key-bubble_user_"] [data-testid="stChatMessage"] { background: #095746; color: #f1fff9; }
+[class*="st-key-bubble_user_"] .timestamp { color:#c9ece3; }
+[data-testid="stBottom"], [data-testid="stBottom"] > div { background: #102225; }
+[data-testid="stChatInput"], [data-testid="stChatInput"] textarea,
+[data-testid="stChatInput"] [data-baseweb="textarea"] {
+    background: var(--night-raised); color: var(--night-text); -webkit-text-fill-color:var(--night-text);
+}
+[data-testid="stChatInput"] textarea::placeholder, input::placeholder {
+    color: var(--night-subtle); -webkit-text-fill-color:var(--night-subtle);
+}
+[data-testid="stAlert"] [role="alert"] { background: #303f38; color: #ecf5e9; }
+[data-testid="stAlert"] [role="alert"] p { color: #ecf5e9; }
+[data-testid="stApp"] :is([data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="select"] > div, [data-testid="stFileUploaderDropzone"], [data-testid="stFileUploaderDropzone"] section) {
+    background: var(--night-raised); color:var(--night-text); border-color:var(--night-border);
+}
+[data-testid="stApp"] :is(input,textarea,[data-testid="stDateInput"] button) {
+    color:var(--night-text); caret-color:var(--night-accent);
+}
+[data-testid="stApp"] [data-testid="stExpander"] details,
+[data-testid="stApp"] [data-testid="stForm"],
+[data-testid="stPopoverBody"], [data-baseweb="popover"] > div,
+[data-baseweb="menu"], [role="listbox"], [data-baseweb="calendar"] {
+    color:var(--night-text); background:var(--night-card); border-color:var(--night-border);
+}
+[data-testid="stApp"] [data-testid="stExpander"] summary,
+[data-testid="stApp"] [data-testid="stExpander"] summary:hover,
+[role="option"], [data-baseweb="calendar"] button { background:var(--night-card); color:var(--night-text); }
+[data-testid="stApp"] [data-testid="stExpander"] summary:hover,
+[role="option"]:hover, [role="option"][aria-selected="true"] { background:#274846; }
+[data-testid="stApp"] :is([data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondaryFormSubmit"],
+    [data-testid="stBaseButton-pills"], [data-testid="stLinkButton"] a),
+[data-testid="stPopoverBody"] button {
+    color:var(--night-text); background:var(--night-raised); border-color:#47665f;
+}
+[data-testid="stApp"] button:disabled { opacity:.62; }
+[data-testid="stApp"] [data-testid="stLinkButton"] a { color:var(--night-accent); }
+[data-testid="stApp"] [data-testid="stBaseButton-secondary"]:enabled:hover,
+[class*="st-key-reply_actions_"] [data-testid="stPopover"] button:hover {
+    background:#244f47; color:#edfffa; border-color:var(--night-accent);
+}
+[class*="st-key-reply_actions_"] [data-testid="stPopover"] button {
+    background:#183c36; color:var(--night-accent); border-color:#39655e;
+}
+[data-testid="stPopoverBody"] button[aria-pressed="true"],
+[data-testid="stApp"] button[aria-pressed="true"] {
+    color:#d8fff3; background:#075e54; border-color:var(--night-accent);
+}
+[data-testid="stApp"] [data-testid="stMarkdownContainer"] a { color:var(--night-accent); }
+.st-key-dashboard {
+    --dashboard-accent: var(--night-accent);
+    --outline: 1px solid var(--night-border);
+    --elevation: 0 4px 12px #0002;
+    color:var(--night-text);
+}
+.st-key-dashboard [data-testid="stRadio"] label,
+.st-key-report_metrics [data-testid="stMetricLabel"] p,
+.st-key-report_metrics [data-testid="stMetricValue"],
+.st-key-dashboard h3, .dash-panels section h3 { color:var(--night-text); }
+.st-key-dashboard [data-testid="stVerticalBlockBorderWrapper"],
+.st-key-dashboard [data-testid="stLayoutWrapper"]:has(> [data-testid="stVerticalBlock"]:not([class*="st-key-"])),
+.dash-panels section, .dash-ring div { background:var(--night-card); color:var(--night-text); }
+.st-key-dashboard .st-key-analytics_header [data-baseweb="input"],
+.st-key-dashboard .st-key-analytics_header [data-baseweb="base-input"] { background:#133936; color:white; }
+.st-key-dashboard .st-key-analytics_header input { color:#e7fffa; }
+.st-key-dashboard .st-key-report_metrics [data-testid="stMetric"]::before { color:var(--night-accent); }
+.dash-bar .dash-track, .stacked .dash-track { background:#293f44; }
+.dash-labels, .dash-labels span + span { color:var(--night-accent); }
+.dash-recent th { background:#274542; color:#d9fff6; }
+.dash-recent td { color:var(--night-text); }
+.dash-recent tr + tr { border-color:var(--night-border); }
+.face-Happy {color:#51d78f;}
+.face-Neutral {color:#ffcf5b;}
+.face-Not {color:#ff8991;}
+
+[data-testid="stDataFrame"] canvas { filter:invert(1) hue-rotate(180deg) brightness(.95); }
+
+[data-testid="stApp"] [data-testid="stAlert"] [role="alert"],
+[data-testid="stApp"] [data-testid="stAlert"] p,
+[data-testid="stSidebar"] [data-testid="stSidebarHeader"] button,
+[data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg {
+    color: #ecf5ef !important;
+}
+
+[data-testid="stApp"] .st-key-analytics_header input {
+    background: #133936 !important;
+    color: #e7fffa !important;
+}
+
+[data-testid="stApp"] [data-testid="stAlertContainer"] {
+    background: #153b40;
+    border: 1px solid #316166;
+}
+[data-testid="stApp"] [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { background:#502830; }
+[data-testid="stApp"] [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { background:#493919; }
+[data-testid="stApp"] [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"],
+[data-testid="stApp"] [data-testid="stAlertContainer"] [data-testid="stMarkdownContainer"],
+[data-testid="stApp"] [data-testid="stFileUploaderDropzone"] *,
+[data-testid="stApp"] [data-testid="stTooltipIcon"] {
+    color: var(--night-text);
+}
+[data-testid="stApp"] [data-testid="stChatInput"] > div {
+    background: var(--night-raised);
+    border: 1px solid #507074;
+    border-radius: 24px;
+}
+[data-testid="stApp"] [data-testid="stChatInput"]:focus-within > div {
+    border-color: var(--night-accent);
+}
+[data-testid="stApp"] :is([data-baseweb="input"],[data-baseweb="textarea"],[data-testid="stChatInput"]) :is(input,textarea) {
+    background: transparent;
+    color: var(--night-text);
+    -webkit-text-fill-color: currentColor;
+}
+[data-testid="stApp"] :is(input,textarea)::placeholder {
+    color: var(--night-subtle);
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
+}
+[data-testid="stApp"] [data-baseweb="textarea"] {
+    background: var(--night-raised);
+}
+
+
+/* Sourced answers and job titles use plain text instead of Markdown. */
+[data-testid="stApp"] [data-testid="stChatMessage"] [data-testid="stText"],
+[data-testid="stApp"] [data-testid="stChatMessage"] [data-testid="stText"] * {
+    color: var(--night-text);
+}
+
+[data-testid="stPopoverBody"] [data-testid="stWidgetLabel"],
+[data-testid="stPopoverBody"] [data-testid="stMarkdownContainer"],
+[data-testid="stPopoverBody"] [data-testid="stText"] {
+    color: var(--night-text);
+}
+
+[data-testid="stApp"] [data-testid="stTextInputRootElement"] {
+    background:var(--night-raised);
+    border-color:#658984;
+    color:var(--night-text);
+}
+[data-testid="stApp"] [data-testid="stTextInputRootElement"]:focus-within {
+    border-color:var(--night-accent);
+}
+[data-testid="stApp"] [data-testid="stTextInputRootElement"] button {
+    background:transparent;
+    color:var(--night-text);
+}
+[data-testid="stApp"] [data-testid="stTextInputRootElement"] input:autofill {
+    box-shadow:inset 0 0 0 100px var(--night-raised);
+    -webkit-text-fill-color:var(--night-text);
+}
+[data-testid="stApp"] [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+    color:#d1e5e1;
+}

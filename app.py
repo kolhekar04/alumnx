@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 import accounts
 from time import monotonic
 from math import ceil
@@ -16,7 +17,20 @@ load_dotenv(Path(__file__).with_name(".env"), interpolate=False, encoding="utf-8
 
 st.set_page_config(page_title="Alumnx Assistant", page_icon="🎓")
 
+def remember_appearance():
+    if st.session_state.dark_mode:
+        st.query_params["appearance"] = "dark"
+    else:
+        st.query_params.pop("appearance", None)
+
+
+dark_mode = st.sidebar.toggle(
+    "Dark mode", key="dark_mode", value=st.query_params.get("appearance") == "dark",
+    on_change=remember_appearance,
+)
 styles = Path(__file__).with_name("chat.css").read_text(encoding="utf-8-sig")
+if dark_mode:
+    styles += Path(__file__).with_name("dark.css").read_text(encoding="utf-8-sig")
 st.html(f"<style>{styles}</style>")
 
 if "messages" not in st.session_state:
@@ -37,18 +51,30 @@ def set_rating(index, key):
 REQUIRE_LOGIN = os.getenv("ALUMNX_REQUIRE_SIGN_IN", "").lower() == "true" or os.getenv("RENDER") == "true"
 
 
-def account_panel():
+def account_panel(signup=False):
 
     token = st.session_state.get("account_token")
-    with st.expander("Saved chats" if token else "Sign in or create account", expanded=REQUIRE_LOGIN and not token):
+    landing = REQUIRE_LOGIN and not token
+    title = "Sign up" if signup else "Sign in"
+    with nullcontext() if landing else st.expander("Saved chats" if token else "Sign in or create account"):
         if not token:
             if not REQUIRE_LOGIN:
                 st.caption("Guest chats last for this session. Sign in to save a copy.")
             with st.form("account", clear_on_submit=True):
                 email = st.text_input("Email")
                 password = st.text_input("Password", type="password")
-                login = st.form_submit_button("Sign in")
-                register = st.form_submit_button("Create account")
+                if landing:
+                    submitted = st.form_submit_button(title, type="primary", width="stretch")
+                    login = submitted and not signup
+                    register = submitted and signup
+                else:
+                    login = st.form_submit_button("Sign in")
+                    register = st.form_submit_button("Create account")
+            if landing:
+                switch = "Already have an account? Sign in" if signup else "New here? Create account"
+                if st.button(switch, type="tertiary"):
+                    st.session_state.signup_view = not signup
+                    st.rerun()
             if login or register:
                 remaining = ceil(st.session_state.get("signup_after", 0) - monotonic())
                 if register and remaining > 0:
@@ -94,10 +120,21 @@ def account_panel():
 
 
 if REQUIRE_LOGIN and not st.session_state.get("account_token"):
-    st.title("Alumnx Assistant")
-    st.info("Open the sidebar to sign in or create an account.")
-    with st.sidebar:
-        account_panel()
+    auth_css = Path(__file__).with_name("auth.css").read_text(encoding="utf-8")
+    st.html(f"<style>{auth_css}</style>")
+    with st.container(key="account_screen"):
+        signup = st.session_state.get("signup_view", True)
+        st.html("""
+            <div class="account-intro">
+                <div class="account-brand">
+                    <div class="lab-mark" aria-hidden="true"></div>
+                    <strong>Alumnx <span>Labs</span></strong>
+                </div>
+                <p>Explore Alumnx programs, find jobs and pick up where you left off.</p>
+            </div>
+        """)
+        st.title("Sign up" if signup else "Sign in")
+        account_panel(signup)
     st.stop()
 
 
