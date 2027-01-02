@@ -4,6 +4,7 @@ from functools import lru_cache
 import re
 from typing import Literal, TypedDict
 
+from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 
@@ -19,6 +20,8 @@ class ChatState(TypedDict, total=False):
     mode: Literal["auto", "program", "keyword", "confirmed"]
     profile: resume_match.Profile
     keyword: str
+    last_keyword: str
+    last_jobs: list[dict]
     category: str
     reply: str
     jobs: list[dict]
@@ -31,9 +34,10 @@ JOB_WORD = re.compile(r"\b(?:jobs?|openings?|vacancies|roles?|positions?)\b", re
 SEARCH = re.compile(r"\b(?:find|show|list|search|recommend|looking for|openings?|vacancies|available jobs?)\b", re.I)
 PROGRAM = re.compile(r"\b(?:guarantee\w*|curriculum|placement|program|training|course|talent hunt|job board|jobs board)\b", re.I)
 ROLES = (
+    "business analyst", "financial analyst", "systems analyst",
     "Data Analyst", "Data Engineer", "Data Scientist", "Software Engineer", "AI Engineer",
     "Frontend Developer", "Backend Developer", "Full Stack Developer", "DevOps Engineer",
-    "Machine Learning Engineer", "Forward Deployed Engineer", "Product Manager", "FDE",
+    "Machine Learning Engineer", "Forward Deployed Engineer", "Product Manager", "FDE", "analyst",
 )
 ASK_ROLE = "Which role or skill should I search for? Try Python or Data Engineer."
 REVIEW = "Upload a fictional resume in the sidebar, choose Preview skills locally, then confirm the summary and select Find matching jobs."
@@ -45,6 +49,18 @@ def public_keyword(prompt: str) -> str:
         if re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", prompt, re.I):
             return term
     return ""
+
+
+FRESHER = re.compile(r"\bfreshers?\b", re.I)
+
+
+def latest_search(history):
+    for message in reversed(history):
+        if message.get("role") != "assistant" or message.get("turn", {}).get("category") != "Job search":
+            continue
+        if message.get("job_keyword"):
+            return message["job_keyword"], message.get("jobs", [])
+    return "", []
 
 
 def route(state: ChatState) -> ChatState:
@@ -61,11 +77,21 @@ def route(state: ChatState) -> ChatState:
     if RESUME.search(question):
         return {"category": "Clarification", "reply": REVIEW}
 
+    if PROGRAM.search(question) or re.search(r"\balumnx\b.*\b(?:labs|programs?|courses?|accelerator|mentorship)\b", question, re.I):
+        return {"category": "Program Q&A"}
     keyword = public_keyword(question)
+    if FRESHER.search(question) and (JOB_WORD.search(question) or not keyword or SEARCH.search(question)):
+        if not keyword or keyword.casefold() == state.get("last_keyword", "").casefold():
+            if not state.get("last_keyword"):
+                return {"category": "Job search", "reply": ASK_ROLE}
+            return {"category": "Job search", **job_search.fresher_results(
+                state["last_keyword"], state["last_jobs"]
+            )}
+        return {"category": "Job search", "keyword": keyword}
     follow_up = bool(keyword) and state.get("previous_category") == "Job search" and (
         qa_agent.FOLLOW_UP.match(question) or question.casefold() == keyword.casefold()
     )
-    if not PROGRAM.search(question) and (
+    if (
         (JOB_WORD.search(question) and (SEARCH.search(question) or keyword))
         or follow_up or (keyword and SEARCH.search(question))
         or re.fullmatch(r"(?:jobs?|job search)[?.! ]*", question, re.I)
@@ -84,7 +110,12 @@ def build_router():
         return qa_agent.ask_knowledge_base(state["prompt"], state.get("previous_topic", ""))
 
     def jobs(state):
-        return job_search.search_jobs(state["keyword"])
+        keyword = state["keyword"]
+        get_stream_writer()("search")
+        result = job_search.search_jobs(keyword)
+        if result.get("jobs") and state["mode"] == "auto" and FRESHER.search(state["prompt"]):
+            return job_search.fresher_results(keyword, result["jobs"])
+        return result
 
     def resume(state):
         return resume_match.match_resume(state["profile"])
@@ -143,7 +174,7 @@ def resolve_program_reference(prompt, history):
     return ""
 
 
-def respond(prompt: str, mode: str, history: list[dict]) -> ChatState:
+def respond(prompt: str, mode: str, history: list[dict], *, on_search=None) -> ChatState:
     recent = history[-6:]
     topic = ""
     for message in reversed(recent):
@@ -161,10 +192,18 @@ def respond(prompt: str, mode: str, history: list[dict]) -> ChatState:
         if resolved and resolved != prompt:
             prompt = resolved
             topic = ""
+    last_keyword, last_jobs = latest_search(history) if mode == "auto" and FRESHER.search(prompt) else ("", [])
+    state = ChatState(mode=mode, prompt=prompt, previous_topic=topic, previous_category=previous,
+                      last_keyword=last_keyword, last_jobs=last_jobs)
     with tracing_context(enabled=False):
-        return build_router().invoke({
-            "mode": mode, "prompt": prompt, "previous_topic": topic, "previous_category": previous,
-        })
+        if not on_search:
+            return build_router().invoke(state)
+        for kind, update in build_router().stream(state, stream_mode=["custom", "values"]):
+            if kind == "custom" and update == "search":
+                on_search()
+            elif kind == "values":
+                result = update
+        return result
 
 
 def confirmed_match(profile: resume_match.Profile) -> ChatState:

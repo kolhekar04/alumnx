@@ -190,3 +190,6 @@
     [data-testid="stFileUploaderFile"] *, [data-testid="stFileUploader"] small,
     [data-testid="stFileUploaderFileName"], [data-testid="stFileUploaderFileData"] *
 ) { color:var(--night-text); }
+
+.reply-progress {background:var(--night-chat);color:var(--night-accent);}
+[data-testid="stApp"] [data-testid="stTextInput"] button {color:var(--night-text);}

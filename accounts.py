@@ -78,6 +78,7 @@ class Message(BaseModel):
     jobs: list[Opening] = Field(default_factory=list)
     kb_topic: bool = False
     turn: Turn | None = None
+    job_keyword: str | None = Field(default=None, max_length=80)
     sent_at: AwareDatetime | None = None
     time: str = Field(default="", pattern=r"^(?:\d{2}:\d{2} [AP]M)?$")
 

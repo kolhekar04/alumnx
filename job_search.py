@@ -86,7 +86,32 @@ def search_jobs(keyword: str) -> dict:
     if not re.fullmatch(r"[\w .+#&/-]{1,80}", keyword) or re.search(r"\d{7}|://|\b(?:password|secret|confidential)\b", keyword, re.I):
         return {"reply": "Enter a short public job title or skill, such as Python or Data Engineer."}
 
-    return _run_tool(TOOL, keyword)
+    result = _run_tool(TOOL, keyword)
+    if result["reply"] == EMPTY:
+        return {"reply": f"No active jobs matched {keyword}. Try a different role or skill."}
+    return result
+
+
+def fresher_results(keyword: str, jobs: list[dict]) -> dict:
+    confirmed = []
+    unknown = 0
+    for job in jobs:
+        field = re.search(r"(?:^|[|\n])\s*Experience\s*:\s*([^|\n]*)", job["details"], re.I)
+        value = field[1].strip() if field else ""
+        bounds = re.fullmatch(r"(\d+)\s*(?:-|\u2013|\u2014|to)\s*(\d+)\s*(?:years?|yrs?)?", value, re.I)
+        minimum = re.fullmatch(r"(\d+)\s*\+\s*(?:years?|yrs?)?", value, re.I)
+        if bounds or minimum:
+            if int((bounds or minimum)[1]) > 0:
+                continue
+        elif not re.fullmatch(r"freshers?", value, re.I):
+            unknown += 1
+            continue
+        confirmed.append(job)
+    reply = (f"Confirmed fresher matches for {keyword} in the latest results:" if confirmed
+             else f"No confirmed fresher matches for {keyword} in the latest results.")
+    if unknown:
+        reply += f" Unverified experience requirements: {unknown}. These listings are excluded."
+    return {"reply": reply, "jobs": confirmed}
 
 
 def search_resume(summary: str) -> dict:

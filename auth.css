@@ -47,7 +47,21 @@
     background:#f1fcf7;color:#103931;border-color:transparent;caret-color:#006658;
 }
 [data-testid="stApp"] .st-key-account_screen input {-webkit-text-fill-color:#103931;}
-.st-key-account_screen [data-baseweb="input"]:focus-within {outline:3px solid #95eaba;}
+[data-testid="stApp"] .st-key-account_screen [data-testid="stTextInputRootElement"] {
+    background:#f1fcf7;
+    border:1px solid #c5e9da;
+    border-radius:10px;
+    overflow:hidden;
+}
+[data-testid="stApp"] .st-key-account_screen [data-testid="stTextInputRootElement"]:focus-within {
+    border-color:#075e54;
+    outline:2px solid #95eaba;
+}
+[data-testid="stApp"] .st-key-account_screen [data-testid="stTextInput"] button {
+    color:#075e54;
+    background:#f1fcf7;
+}
+
 [data-testid="stApp"] .st-key-account_screen [data-testid="stFormSubmitButton"] button {
     width:100%;background:#b9f6bd;color:#003d35;border:0;font-weight:700;min-height:48px;
 }

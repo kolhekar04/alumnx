@@ -90,3 +90,49 @@ def test_ordinal_uses_display_order_and_requires_fresh_evidence(answer, expected
         assert embed.call_args.args[-1].endswith(f"Who is {expected} designed for? Cite the source.")
         assert result["reply"] == qa_agent.NOT_FOUND
         generate.assert_not_called()
+
+
+@pytest.mark.parametrize("role", ["analyst", "business analyst"])
+def test_auto_analyst_keyword_and_empty_results(role):
+    from job_search import TOOL, EMPTY
+
+    with patch("job_search._run_tool", return_value={"reply": EMPTY}) as tool:
+        answer = respond(f"search {role} jobs", "auto", [])
+    tool.assert_called_once_with(TOOL, role)
+    assert role in answer["reply"] and "No active jobs" in answer["reply"]
+
+
+def test_fresher_followup_uses_latest_search_in_this_chat():
+    listings = [
+        {"title": title, "details": "Mode: remote | " + details, "url": "https://alumnx.com/jobs/demo"}
+        for title, details in [
+            ("Junior", "Experience: Fresher"),
+            ("Graduate", "Experience: 0\u20132 years | Skills: Python"),
+            ("Lead", "Experience: 5+ years"),
+            ("Unknown", "Skills: Python"),
+        ]
+    ]
+    with patch("job_search.search_jobs", return_value={"reply": "Jobs", "jobs": listings}) as search, patch(
+        "qa_agent.ask_knowledge_base", return_value={"reply": "Programs"}
+    ) as qa:
+        app = AppTest.from_file("../app.py", default_timeout=30).run()
+        next(t for t in app.toggle if t.label == "Auto-route public messages").set_value(True).run()
+        follow = "I want jobs for freshers"
+        for prompt in ["Find Python jobs", follow]:
+            app.chat_input[0].set_value(prompt).run()
+            assert not app.exception
+        reply = app.session_state.messages[-1]
+        assert reply["turn"]["category"] == "Job search"
+        assert reply["jobs"] == listings[:2]
+        assert "Python" in reply["content"] and "Unverified" in reply["content"]
+        search.assert_called_once_with("Python")
+        qa.assert_not_called()
+        history = [{"role":"assistant", "turn":{"category":"Job search"},
+                    "job_keyword":"SQL", "jobs":listings[2:]}]
+        empty = respond(follow, "auto", app.session_state.messages + history)
+        assert "No confirmed fresher matches for SQL" in empty["reply"] and not empty["jobs"]
+        assert "role or skill" in respond(follow, "auto", [])["reply"]
+        question = "Which Alumnx programs are for freshers?"
+        respond(question, "auto", history)
+        qa.assert_called_once_with(question, "")
+        search.assert_called_once_with("Python")

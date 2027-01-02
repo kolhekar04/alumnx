@@ -1,4 +1,4 @@
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 import accounts
 from time import monotonic
 from math import ceil
@@ -38,6 +38,24 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 if "upload_id" not in st.session_state:
     st.session_state.upload_id = 0
+
+
+@contextmanager
+def reply_status(label="Typing"):
+    slot = st.empty()
+
+    def show(text):
+        slot.markdown(
+            f'<div class="reply-progress" role="status">{text}'
+            '<span aria-hidden="true"><i></i><i></i><i></i></span></div>',
+            unsafe_allow_html=True,
+        )
+
+    try:
+        show(label)
+        yield show
+    finally:
+        slot.empty()
 
 
 def reset_preview():
@@ -180,7 +198,7 @@ with st.sidebar:
                 from chat_router import confirmed_match
 
                 requested_at = datetime.now(timezone.utc).isoformat()
-                with st.spinner("Matching roles…"), measure_turn() as calls:
+                with reply_status("Searching jobs"), measure_turn() as calls:
                     matches = confirmed_match(profile)
                 st.session_state.messages.extend([
                     {"role": "user", "content": "Find jobs for the reviewed fictional profile.", "sent_at": requested_at},
@@ -318,13 +336,16 @@ if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not
     jobs = []
     calls = []
     category = "Demo chat"
+    search_metadata = {}
     if use_auto or use_jobs or kb_ready:
         from chat_router import respond
 
         mode = "auto" if use_auto else "keyword" if use_jobs else "program"
-        with st.spinner("Checking your request…"), measure_turn() as calls:
-            result = respond(prompt, mode, st.session_state.messages[:-1])
+        with reply_status() as show_status, measure_turn() as calls:
+            result = respond(prompt, mode, st.session_state.messages[:-1], on_search=lambda: show_status("Searching jobs"))
         category = result["category"]
+        if category == "Job search" and result.get("keyword") and len(result["keyword"]) <= 80:
+            search_metadata["job_keyword"] = result["keyword"]
         reply = result["reply"]
         jobs = result.get("jobs", [])
         sources = result.get("sources", [])
@@ -342,7 +363,7 @@ if prompt := st.chat_input(placeholder, disabled=use_kb and not use_jobs and not
         )
 
     st.session_state.messages.append({
-        "role": "assistant", "content": reply, "sources": sources, "jobs": jobs,
+        "role": "assistant", "content": reply, "sources": sources, "jobs": jobs, **search_metadata,
         "turn": Turn(category=category, usage=calls, created_at=datetime.now(timezone.utc)).model_dump(mode="json"),
     })
     st.rerun()
